@@ -1,0 +1,92 @@
+.throw .results-open {
+  flex: none;
+  --pb-button-padding-x: var(--pb-space-3);
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-2);
+  font-size: var(--pb-font-size-md);
+}
+.results dl,
+.results dd,
+.results figure {
+  margin: 0;
+}
+.results dt,
+.results figcaption,
+.results .note {
+  color: var(--pb-color-muted);
+  font-size: var(--pb-font-size-sm);
+}
+.results dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.made-up {
+  padding: var(--pb-space-1) var(--pb-space-2);
+  border: 1px dashed var(--pb-color-warn);
+  border-radius: var(--pb-radius-sm);
+  color: var(--pb-color-warn);
+  text-align: center;
+}
+.points {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+.money div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--pb-space-2);
+}
+.results-statement {
+  color: var(--pb-color-muted);
+  font-size: var(--pb-font-size-sm);
+  text-align: center;
+}
+
+/* Sideways drags read the chart; up and down still scrolls the sheet. */
+.bankroll-chart svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+  user-select: none;
+}
+.bankroll-chart text {
+  fill: var(--pb-color-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  dominant-baseline: central;
+}
+.bankroll-chart .amount,
+.bankroll-chart .last {
+  text-anchor: end;
+}
+.bankroll-chart .name {
+  fill: var(--pb-color-text);
+  text-anchor: middle;
+}
+.bankroll-chart .start,
+.bankroll-chart .cursor {
+  stroke: var(--pb-color-muted);
+  stroke-width: 1;
+}
+.bankroll-chart .start {
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+.bankroll-chart .run {
+  fill: none;
+  stroke: var(--pb-color-gold);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bankroll-chart .mark {
+  fill: var(--pb-color-gold);
+  stroke: var(--pb-color-surface);
+  stroke-width: 2;
+}

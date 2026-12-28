@@ -1,6 +1,7 @@
 /** One portrait screen: the level switch, the felt, the chips, the dice and Roll. */
 import { sample } from "./fake";
 import { LevelSwitch } from "./LevelSwitch";
+import { ResultsSheet } from "./results/ResultsSheet";
 import { ChipRail } from "./table/ChipRail";
 import { Dice } from "./table/Dice";
 import { Felt } from "./table/Felt";
@@ -15,6 +16,7 @@ export function App() {
       <ChipRail values={sample.chipValues} bankroll={sample.bankroll} />
       <div className="throw">
         <Dice faces={sample.dice} />
+        <ResultsSheet />
         <pb-button variant="primary">Roll</pb-button>
       </div>
       <p className="statement">
