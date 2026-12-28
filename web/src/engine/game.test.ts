@@ -120,12 +120,30 @@ function auto(game: Game, rolls: number) {
   return next;
 }
 
-/** Every chip is in the bankroll or on the table; only the house and a refill change the total. */
+/**
+ * Every chip is in the bankroll or on the table; only the house and a refill change the total. So
+ * each entry on the chart is the one before it, plus any chips added, plus what the dice did. The
+ * five strategies make no buy or lay bet, so there is no commission to count.
+ */
 function chipsAddUp(game: Game) {
-  const start = game.bankroll[0];
-  const added = game.refills.reduce((sum, r) => sum + r.chips, 0);
   expect(game.bankroll).toHaveLength(game.rolls.length + 1);
-  expect(chipsHeld(game.state) - start - added).toBeGreaterThanOrEqual(-start - added);
+  expect(game.commission).toBe(0);
+  let again = newGame({ seed: game.seed, strategy: game.strategy, settings: game.state.settings });
+  for (const [i, roll] of game.rolls.entries()) {
+    const at = `roll ${i + 1}`;
+    for (const action of game.log.find((o) => o.roll === i + 1)?.actions ?? []) {
+      again = act(again, action);
+    }
+    again = throwRoll(again, [roll.die1, roll.die2]);
+    const settled = again.last?.settlements ?? [];
+    expect(new Set(settled.map((s) => JSON.stringify(s.bet))).size, at).toBe(settled.length);
+    const paid = settled.reduce(
+      (sum, s) => sum + (s.outcome === "win" ? s.paid : s.outcome === "lose" ? -s.amount : 0),
+      0,
+    );
+    const added = game.refills.find((r) => r.roll === i + 1)?.chips ?? 0;
+    expect(game.bankroll[i + 1], at).toBe((game.bankroll[i] ?? 0) + added + paid);
+  }
 }
 
 describe("each strategy for 200 rolls", () => {
