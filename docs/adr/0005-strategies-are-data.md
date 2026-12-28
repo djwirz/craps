@@ -4,7 +4,7 @@ Date: 2026-12-28
 Status: Proposed
 
 ## Context
-The lab must play a strategy, explain it, replay it and compare it. Strategies differ a lot: some react to where a travelling bet went, some count hits, one only waits.
+The app must play a strategy, explain it, replay it and compare it. Strategies differ a lot: some react to where a travelling bet went, some count hits, one only waits.
 
 ## Options considered
 1. **Data that says what should be on the table:** one interpreter. Copes with hand bets and repeats, and can travel inside a share link.
