@@ -7,4 +7,6 @@ export default defineConfig({
   base: "/craps/",
   // Left as it is, so that the package finds its .wasm file beside itself.
   optimizeDeps: { exclude: ["craps-core"] },
+  // The batch worker imports the core, which finds its .wasm by the module's own address.
+  worker: { format: "es" },
 });

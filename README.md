@@ -4,7 +4,7 @@ A phone-first game of regular craps with play money. Play it yourself, or pick a
 
 **No strategy changes the house edge of any bet.**
 
-You can play by hand, or have The Arnold, Three Point Molly, Iron Cross, The 111 or 5-Count coach you, place the bets, or run by itself. A run's results, saves and share links replay it from its dice. The rules, strategies and dice come from [rules-core](https://github.com/djwirz/rules-core) as WebAssembly.
+You can play by hand, or have The Arnold, Three Point Molly, Iron Cross, The 111 or 5-Count coach you, place the bets, or run by itself. A run's results, saves and share links replay it from its dice. **Many runs and comparing** (under Runs) plays a strategy over up to 10,000 seeds, or two on the same dice, off the main thread ([timings](docs/performance.md)). The rules, strategies and dice come from [rules-core](https://github.com/djwirz/rules-core) as WebAssembly.
 
 ## Run it
 

@@ -203,6 +203,30 @@ function throwAsPair(game: Game): [number, number] {
 }
 
 /**
+ * A whole run with the strategy betting every roll, ending early where it cannot, as the core's
+ * batch does (no refill). So a run opened from a batch is the one the batch counted.
+ */
+export function playOut({
+  seed,
+  strategy,
+  settings,
+  rolls,
+}: {
+  seed: string;
+  strategy: Strategy;
+  settings: Settings;
+  rolls: number;
+}): Game {
+  let game = newGame({ seed, strategy, settings });
+  while (game.rolls.length < rolls) {
+    const decision = suggestion(game);
+    if (!decision || decision.short || decision.stop) break;
+    game = throwRoll(act(game, { action: "strategy" }));
+  }
+  return game;
+}
+
+/**
  * Takes up a strategy. One that has already bet cannot be swapped out of a run, so then the answer
  * is a new run; otherwise the newcomer is shown every roll so far.
  */

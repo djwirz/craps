@@ -161,7 +161,7 @@ The core work happens in `rules-core`, under its own spec and ADRs; its spec cur
    - 1c. The page: the felt, chips, dice, the four levels, the bankroll line, the statement.
 2. **Teach:** strategy descriptions, what each bet costs, where houses differ, stop rules, speed, How to play.
 3. **Keep and share:** recorded dice, saves on the device, share link, result picture.
-4. **Many runs and comparing** in a worker, with timings written down.
+4. **Many runs and comparing** in a worker, with timings written down. Built: [performance.md](performance.md). It is opened from the Runs sheet.
 5. **The rest of the table:** buy and lay, then hardways and propositions.
 
 **To research, not yet scheduled:** a felt that looks like a real craps table, so that what is learned here carries over to one.
