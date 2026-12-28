@@ -18,7 +18,7 @@ strategy = {
   rules:   [ { when: <conditions>, want: [ {spot, amount} ], why: "..." } ]
 }
 observe(strategy, memory, roll)      -> memory
-decide(strategy, situation, memory)  -> { actions: [{action, why}], stop? }
+decide(strategy, situation, memory)  -> { actions: [{action, why, capped?}], short? }
 ```
 
 **Order.** `decide`, then the throw, then the rules settle it, then `observe`.
@@ -41,6 +41,10 @@ decide(strategy, situation, memory)  -> { actions: [{action, why}], stop? }
 **Amounts:** `{units: n}` (n times the table minimum), `{chips: n}` (times the strategy's scale, which is the table minimum divided by `base_minimum`, rounded up) or `"full"` (odds at the limit). An amount is the total wanted on that spot. Rounding is in spec §4.
 
 **Combining rules.** For each spot, the first matching rule that names it decides. A spot no matching rule names is left alone. Wanting 0 takes a bet down. Take-downs and reductions are made before new money goes on, then additions in the order written.
+
+**Not enough bankroll.** `decide` returns all of a roll's changes or none. If they do not fit, `short` gives the first bet that does not, the new money needed and the bankroll. What happens next is in spec §5.
+
+**Over the table maximum.** The amount is cut to the largest allowed one (spec §4), and the action's `capped` carries what was asked, so the reason shown says so. The 111 meets this from a minimum of 55 at a maximum of 500.
 
 No loops and no scripting. A system the format cannot say gets a new word in the core, as does a condition or spot the five do not use.
 
@@ -111,9 +115,9 @@ It bets less often, so it loses less in chips on average. The edge on what is be
 ## Test cases
 [`strategies/tests/`](../strategies/tests/) has one hand-worked case per strategy, at a minimum of 5, a bankroll of 1000 and the default settings. Slice 1b reads them.
 
-Each entry in `rolls` gives the bets on the table when the dice are thrown, the bankroll then, both faces, what each bet did, what is left on the table, and the bankroll, point and counters after. `next` is what `decide` puts up after the last roll. Bets are keyed `pass`, `come` and `dont_come` while they have no number, then `pass_6`, `come_8` and so on, with `come_odds_8`, `place_6` and `field`. A result is `win` (what the house pays, not counting the stake), `lose`, `move`, `push`, or `returned` for odds that were off.
+Each entry in `rolls` gives the bets on the table when the dice are thrown, the bankroll then, both faces, what each bet did, what is left on the table, and the bankroll, point and counters after. `next` is what `decide` puts up after the last roll. Bets are keyed `pass`, `come` and `dont_come` while they have no number, then `pass_6`, `come_8` and so on, with `come_odds_8`, `place_6` and `field`. A result is `win` (what the house pays, not counting the stake), `lose`, `move`, `push`, or `returned` for odds that were off. Which winning bets stay on the table is in spec §4.
 
-The cases assume something spec §4 does not say: a Pass, Come, Don't come, odds or Field bet that is decided leaves the table, and its stake comes back to the bankroll if it won. A Place bet that wins stays up and only the winnings come back. A strategy that wants a bet again puts it up again.
+`capped` lists amounts cut to the table maximum, with what was asked. `short` is what `decide` returned instead of bets, and `added` is the refill taken before trying again. Two extra cases for The 111 cover these: [running short](../strategies/tests/the-111-short.json) and [the maximum](../strategies/tests/the-111-capped.json).
 
 ## Do they work at this table?
 A throwaway simulation of the rules in the spec (not the core, which does not exist yet) ran each strategy over a few thousand sessions of 200 rolls at a minimum of 5 from 1000 chips. Every bet the five ask for is allowed and pays in whole chips.
