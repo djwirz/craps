@@ -1,0 +1,74 @@
+.teach-bar .runs-open {
+  --pb-button-padding-x: var(--pb-space-3);
+}
+
+.runs,
+.runs section,
+.run-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-2);
+}
+.runs {
+  gap: var(--pb-space-4);
+  font-size: var(--pb-font-size-md);
+  overflow-wrap: anywhere;
+}
+.runs h3,
+.runs ul {
+  margin: 0;
+}
+.runs h3 {
+  font-size: var(--pb-font-size-lg);
+}
+.runs ul {
+  padding: 0;
+  list-style: none;
+}
+.runs li {
+  display: flex;
+  align-items: center;
+  gap: var(--pb-space-2);
+}
+.runs li span {
+  flex: 1;
+}
+.runs .note,
+.runs small,
+.runs-statement {
+  color: var(--pb-color-muted);
+  font-size: var(--pb-font-size-sm);
+}
+.runs .note:empty {
+  display: none;
+}
+.runs .warn,
+.runs .sample {
+  color: var(--pb-color-warn);
+}
+.runs .sample {
+  padding: var(--pb-space-1) var(--pb-space-2);
+  border: 1px dashed var(--pb-color-warn);
+  border-radius: var(--pb-radius-sm);
+  text-align: center;
+}
+.run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pb-space-2);
+}
+.runs input {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+}
+.run-link {
+  padding: 0 var(--pb-space-2);
+  border: 1px solid var(--pb-color-muted);
+  border-radius: var(--pb-radius-sm);
+  background: transparent;
+  color: inherit;
+}
+.runs-statement {
+  text-align: center;
+}

@@ -100,7 +100,7 @@ Where houses differ, it is a setting a person can change, and the page says so n
 | A strategy wants more than the bankroll holds | Not an error: some runs run short. None of that roll's changes are made, and the run pauses, saying which bet did not fit and what was needed. You can add chips (the free refill) and carry on, or end the run; you can also take over by hand. Results show chips added and count them against the outcome. In many-run batches the run ends there and counts as having run short. |
 | A strategy asks for a bet that is not allowed now | The engine refuses it; the run stops and reports it. A shipped strategy that does this is a bug. |
 | A saved run is opened with different rules | The page says the rules version differs and does not present the replay as the same run. |
-| A share link is damaged or edited | It is refused with a reason; nothing is half-loaded. A link proves nothing: anyone can write one. |
+| A share link is damaged or edited | It is refused with a reason; nothing is half-loaded. A link proves nothing: anyone can write one. Format and limits: ADR 0009. |
 | The page is closed during a run | The last saved run stays on the device; an unsaved one is lost. |
 | A long batch of runs | It runs off the main thread, shows progress and can be cancelled. |
 

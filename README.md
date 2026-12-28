@@ -4,7 +4,7 @@ A phone-first game of regular craps with play money. Play it yourself, or pick a
 
 **No strategy changes the house edge of any bet.**
 
-So far the page is a preview: the table drawn with sample data, How to play, and the five strategies to read about. Nothing plays yet.
+So far the page is a preview: the table drawn with sample data, How to play, the five strategies to read about, and saving and sharing a sample run. Nothing plays yet.
 
 ## Run it
 
