@@ -39,15 +39,16 @@ Sources: [Wizard of Odds, craps](https://wizardofodds.com/games/craps/basics/) a
 | Place 5 or 9 | the number before a 7 | 7 | 7 to 5 | 4% |
 | Place 6 or 8 | the number before a 7 | 7 | 7 to 6 | about 1.5% |
 | Field (one roll) | 2, 3, 4, 9, 10, 11, 12 | 5, 6, 7, 8 | 1 to 1; 2 pays 2 to 1; 12 pays 3 to 1 | about 2.8% (about 5.6% on the Pennsylvania setting) |
+| Buy 4, 5, 6, 8, 9 or 10 | the number before a 7 | 7 | 4/10: 2 to 1; 5/9: 3 to 2; 6/8: 6 to 5, less commission | 5% of the bet, paid when the bet is made; about 1.7% to 2.3% when taken only on a win |
+| Lay 4, 5, 6, 8, 9 or 10 | 7 before the number | the number | 4/10: 1 to 2; 5/9: 2 to 3; 6/8: 5 to 6, less commission | 4/10: 2.5%; 5/9: about 3.3%; 6/8: about 4.2%, paid when the bet is made; about 1.7% to 2.3% when taken only on a win |
+| Hard 4 or 10 | the number as a pair | 7, or the number any other way | 7 to 1 | about 11.1% |
+| Hard 6 or 8 | the number as a pair | 7, or the number any other way | 9 to 1 | about 9.1% |
+| Any seven (one roll) | 7 | any other total | 4 to 1 | about 16.7% |
+| Any craps (one roll) | 2, 3 or 12 | any other total | 7 to 1 | about 11.1% |
+| 2 or 12 (one roll) | the number bet | any other total | 30 to 1 | about 13.9% |
+| 3 or 11 (one roll) | the number bet | any other total | 15 to 1 | about 11.1% |
 
-**Later bets** (slice 5):
-
-| Bet | Pays |
-|---|---|
-| Buy, lay | true odds, less 5% commission |
-| Hard 4 or 10; hard 6 or 8 | 7 to 1; 9 to 1 |
-| Any seven; any craps | 4 to 1; 7 to 1 |
-| 2 or 12; 3 or 11 | 30 to 1; 15 to 1 |
+"One roll" bets are decided by the next throw. A hardway or a one-roll bet pays "to 1": the stake comes on top. Edges for buy and lay are per chip of the bet, at amounts where 5% comes to whole chips; published figures count the commission as part of the money put down, and so read a little lower.
 
 **Travelling bets.** A Come or Don't come bet starts without a number. The next point number rolled is where it goes. Strategies can tell a bet with a number from one without.
 
@@ -76,11 +77,14 @@ Where houses differ, it is a setting a person can change, and the page says so n
 - A winning **Pass** or **Don't pass** bet stays on the line for the next come-out; the winnings, and any odds with their winnings, go to the bankroll.
 - A winning **Come** or **Don't come** bet comes down: stake, winnings and odds go back to the bankroll.
 - A winning **Place** bet stays up and only the winnings are paid.
+- A winning **Buy** or **Lay** bet stays up, and its winnings are paid less the commission, under either setting. Paid when the bet is made, that second charge covers the next decision. Taking a bet down returns no commission.
+- A winning **hardway** stays up.
+- A winning **one-roll** bet comes down, stake and winnings, as the Field does.
 - A losing bet is collected. A pushed bet stays.
 
 **Come odds on a come-out** can be added, changed or taken down then, though they are off. Casinos generally have them off unless the player calls them working ([ReadyBetGo](https://www.readybetgo.com/craps/strategy/craps-working-bets-631.html), [The Art of Craps](https://www.artofcraps.com/craps-bets/the-come-bet/)); v1 has no switch to call them on.
 
-**Removing bets.** Pass and Come cannot be removed or reduced once they have a number. Don't pass and Don't come can be taken down or reduced, but not added to. Odds and Place bets can change between rolls.
+**Removing bets.** Pass and Come cannot be removed or reduced once they have a number. Don't pass and Don't come can be taken down or reduced, but not added to. Odds, Place, Buy, Lay, hardway and one-roll bets can change between rolls. The table minimum and maximum apply to hardways and one-roll bets too.
 
 **Field** settles on every roll: stake and winnings come back, or the stake is lost. A strategy that wants it again places it again.
 
@@ -129,7 +133,7 @@ Where houses differ, it is a setting a person can change, and the page says so n
 
 In any level a tap on a bet of your own hands control back to you. **Stop rules** (a number of rolls, 200 by default; a bankroll above or below a line; a bet that cannot be made) are your settings, not part of the strategy. They pause full auto and are not part of a run. A line counts the bankroll and what is on the table, on the roll that crosses it. Many runs uses the number of rolls and running short, not the lines (ADR 0011).
 
-**Settings** are kept on the device: full auto's speed (slow, normal, fast), the stop rules, and the table rules where houses differ. Built so far: the field's pays and the barred number. A run keeps the table rules it began with, so a change reaches a run already under way only as a new run. The odds limit is not yet a setting: the core takes one limit for laid odds, which cannot express other houses' limits.
+**Settings** are kept on the device: full auto's speed (slow, normal, fast), the stop rules, and the table rules where houses differ. Built so far: the field's pays, the barred number, when commission is paid and whether hardways work on a come-out. A run keeps the table rules it began with, so a change reaches a run already under way only as a new run. The odds limit is not yet a setting: the core takes one limit for laid odds, which cannot express other houses' limits.
 
 **Results**
 - One run: bankroll against roll, with the start, high, low and end, total money bet, and the expected loss for that money.
@@ -140,6 +144,8 @@ In any level a tap on a bet of your own hands control back to you. **Stop rules*
 **The statement.** Wherever results appear, and in any shared picture: "Play money. No strategy changes the house edge of any bet. One run is mostly luck." A strategy changes how much is at risk, on which bets, and how widely results swing.
 
 **Table:** one portrait screen, like crapless: a number grid, the line and don't bars, Come, Field, a chip rail, dice and a roll button. Fitting all of it on a phone without scrolling is the main design risk, and it is judged on a real phone.
+
+Buy, lay, the hardways and the one-roll bets are in a **More bets** sheet, opened from a spot beside Come that shows the chips on them and what they won or lost. On a short phone the felt is drawn at about half size, and more rows on it would make every other spot too small to tap.
 
 ## 7. Observability
 No server, so no logs, and no analytics. An error is shown on screen with the run's data (seed, settings, strategy, roll number) so it can be copied into a bug report and replayed.
@@ -164,12 +170,12 @@ The core work happens in `rules-core`, under its own spec and ADRs; its spec cur
 2. **Teach:** strategy descriptions, what each bet costs, where houses differ, stop rules, speed, How to play. Built.
 3. **Keep and share:** recorded dice, saves on the device, share link, result picture.
 4. **Many runs and comparing** in a worker, with timings written down. Built: [performance.md](performance.md). It is opened from the Runs sheet.
-5. **The rest of the table:** buy and lay, then hardways and propositions.
+5. **The rest of the table:** buy and lay, then hardways and propositions. Built.
 
 **To research, not yet scheduled:** a felt that looks like a real craps table, so that what is learned here carries over to one.
 - One end of the table, not both, with the usual positions and shapes.
 - The middle section (hardways and propositions) beside it on wide screens, and a swipe away on a phone.
-- To find out: what it would take, whether the tap spots stay big enough on a short phone, and how much can show before slice 5 adds the middle bets.
+- To find out: what it would take, whether the tap spots stay big enough on a short phone, and whether the middle bets now in the More bets sheet can sit on it.
 
 After v1: shared tables with a server that rolls and settles, as in crapless, with its own ADRs.
 

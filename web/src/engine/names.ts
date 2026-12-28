@@ -12,6 +12,15 @@ const NAMES: Record<Kind, [string, string]> = {
   dont_come_odds: ["Don't come", " odds"],
   place: ["Place", ""],
   field: ["Field", ""],
+  buy: ["Buy", ""],
+  lay: ["Lay", ""],
+  hardway: ["Hard", ""],
+  any_seven: ["Any seven", ""],
+  any_craps: ["Any craps", ""],
+  two: ["Two", ""],
+  three: ["Three", ""],
+  eleven: ["Eleven", ""],
+  twelve: ["Twelve", ""],
 };
 
 export function betName({ kind, number }: BetId) {

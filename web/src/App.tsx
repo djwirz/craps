@@ -9,6 +9,7 @@ import { Strip } from "./Strip";
 import { Runs } from "./share/Runs";
 import { ChipRail, type Picked } from "./table/ChipRail";
 import { Felt } from "./table/Felt";
+import { MoreBets } from "./table/MoreBets";
 import { news } from "./table/roll";
 import { ThrowDice } from "./table/ThrowDice";
 import { Settings } from "./teach/Settings";
@@ -22,6 +23,7 @@ export function App() {
   const [picked, setPicked] = useState<Picked>(5);
   const [sheet, setSheet] = useState<TeachSheet>(null);
   const [resultsOpen, setResultsOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   /** The level asked for before there was a strategy to run it. */
   const [wanted, setWanted] = useState<Level | null>(null);
 
@@ -58,6 +60,10 @@ export function App() {
   const report =
     play.fault?.run ?? (stuck && decision?.stop ? JSON.stringify(toRun(game)) : undefined);
 
+  const said = play.fault
+    ? `Error: ${play.fault.reason}`
+    : (play.refused ?? (throwing ? "The dice are in the air." : news(shown)));
+
   return (
     <main>
       <h1 className="hidden">Craps</h1>
@@ -93,11 +99,10 @@ export function App() {
         roll={throwing ? null : roll}
         ghosts={ghosts}
         onTap={(zone) => play.tap(zone, picked)}
+        onMore={() => setMoreOpen(true)}
       />
       <p className="news" aria-live="polite">
-        {play.fault
-          ? `Error: ${play.fault.reason}`
-          : (play.refused ?? (throwing ? "The dice are in the air." : news(shown)))}
+        {said}
       </p>
       {report && (
         <textarea
@@ -124,6 +129,29 @@ export function App() {
           {primary.label}
         </pb-button>
       </div>
+      <pb-sheet label="More bets" open={moreOpen} onpb-close={() => setMoreOpen(false)}>
+        {moreOpen && (
+          <>
+            <MoreBets
+              view={view}
+              roll={throwing ? null : roll}
+              rules={game.state.settings}
+              onTap={(zone) => play.tap(zone, picked)}
+            />
+            <div slot="footer">
+              <p className="more-said" aria-live="polite">
+                {said}
+              </p>
+              <ChipRail
+                values={CHIP_VALUES}
+                picked={picked}
+                onPick={setPicked}
+                bankroll={view.bankroll}
+              />
+            </div>
+          </>
+        )}
+      </pb-sheet>
       <p className="statement">
         Play money. No strategy changes the house edge of any bet. One run is mostly luck.
       </p>

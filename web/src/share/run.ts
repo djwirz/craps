@@ -4,7 +4,7 @@
  */
 
 export interface Run {
-  format: 2;
+  format: 3;
   rules_version: number;
   /** The core release that made the run. */
   core: string;
@@ -31,6 +31,9 @@ export interface Settings {
   place_on_come_out: boolean;
   come_odds_on_come_out: boolean;
   dont_come_odds_on_come_out: boolean;
+  /** When a buy or lay bet's commission is paid. */
+  commission: "on_bet" | "on_win";
+  hardways_on_come_out: boolean;
 }
 
 export const BET_KINDS = [
@@ -44,6 +47,15 @@ export const BET_KINDS = [
   "dont_come_odds",
   "place",
   "field",
+  "buy",
+  "lay",
+  "hardway",
+  "any_seven",
+  "any_craps",
+  "two",
+  "three",
+  "eleven",
+  "twelve",
 ] as const;
 
 export type HandAction =

@@ -1,8 +1,9 @@
 /** The core's state and its last throw, turned into what the felt draws. Nothing is decided here. */
 import type { Call, Roll, Settlement, Table } from "../table/roll";
-import type { Bet, Face, PlaceNumber, TableView } from "../view";
+import type { Bet, Face, HardNumber, PlaceNumber, TableView } from "../view";
 import { apply, type BetId, type Capped, newTable, PLAYER, type State } from "./core";
 import type { Game } from "./game";
+import { betName } from "./names";
 
 export const CHIP_VALUES = [1, 5, 25, 100];
 
@@ -25,7 +26,18 @@ export function toBet({ kind, number }: BetId, chips: number): Bet {
     case "dont_come_odds":
       return { spot: "odds", on: "dont_come", number: n, chips };
     case "place":
-      return { spot: "place", number: n, chips };
+    case "buy":
+    case "lay":
+      return { spot: kind, number: n, chips };
+    case "hardway":
+      return { spot: kind, number: number as HardNumber, chips };
+    case "any_seven":
+    case "any_craps":
+    case "two":
+    case "three":
+    case "eleven":
+    case "twelve":
+      return { spot: kind, chips };
   }
 }
 
@@ -81,7 +93,9 @@ function told(game: Game): Roll | null {
     call: call(game),
     settlements: last.settlements.map((s): Settlement => {
       const bet = toBet(s.bet, s.amount);
-      if (s.outcome === "win") return { bet, outcome: "win", paid: s.paid };
+      if (s.outcome === "win") {
+        return { bet, outcome: "win", paid: s.paid, commission: s.commission };
+      }
       if (s.outcome === "moved")
         return { bet, outcome: "moved", to: last.roll.total as PlaceNumber };
       return { bet, outcome: s.outcome };
@@ -101,5 +115,10 @@ export function tableOf(game: Game): Table {
     chipValues: CHIP_VALUES,
     fieldNumbers: fieldNumbers(),
   };
-  return { view, roll: told(game) };
+  const { charged } = game;
+  return {
+    view,
+    roll: told(game),
+    charged: charged && { name: betName(charged.bet), commission: charged.commission },
+  };
 }

@@ -12,9 +12,11 @@ import {
   COLUMN,
   columnLeft,
   HEIGHT,
+  MORE_CHIP,
+  onFelt,
   WIDTH,
 } from "./layout";
-import { arrivals, leaving, mark, type Roll } from "./roll";
+import { arrivals, leaving, mark, net, type Roll, type Tone } from "./roll";
 import "./throw.css";
 
 function Spot({ area, className = "" }: { area: Area; className?: string }) {
@@ -60,6 +62,29 @@ function Lowered({ bet, asked }: { bet: Bet; asked: number }) {
   );
 }
 
+/** What a throw did to a spot, written under its chip. */
+function Mark({
+  x,
+  y,
+  tone,
+  text,
+  id,
+}: {
+  x: number;
+  y: number;
+  tone: Tone;
+  text: string;
+  id: string;
+}) {
+  const width = text.length * 6 + 8;
+  return (
+    <g className={`mark ${tone}`} data-mark={id} transform={`translate(${x} ${y + 13})`}>
+      <rect x={-width / 2} y={-7} width={width} height={14} rx={7} />
+      <text>{text}</text>
+    </g>
+  );
+}
+
 /** Where a tap lands, over everything drawn, so that chips never get in the way. */
 const ZONES: { zone: Zone; area: Area; name: string }[] = [
   ...PLACE_NUMBERS.flatMap((n) => {
@@ -100,19 +125,23 @@ export function Felt({
   roll = null,
   ghosts = [],
   onTap,
+  onMore,
 }: {
   view: TableView;
   roll?: Roll | null;
   /** Bets suggested and not yet made. */
   ghosts?: Bet[];
   onTap?: (zone: Zone) => void;
+  onMore?: () => void;
 }) {
   const table = { view, roll };
   const from = arrivals(table);
   const gone = leaving(table);
   const results = roll?.settlements ?? [];
   const told = results.map((s) => `${spoken(s.bet)} ${mark(s).text}`).join(", ");
-  const { dont_come, come, field, dont_pass, pass, odds } = AREAS;
+  const { dont_come, come, more, field, dont_pass, pass, odds } = AREAS;
+  const elsewhere = view.bets.filter((bet) => !onFelt(bet)).reduce((sum, b) => sum + b.chips, 0);
+  const settledElsewhere = results.filter((s) => !onFelt(s.bet));
   return (
     // biome-ignore lint/a11y/useSemanticElements: an SVG has no fieldset.
     <svg
@@ -167,6 +196,14 @@ export function Felt({
         COME
       </text>
 
+      <Spot area={more} className="dashed" />
+      <text className="label small" x={more.x + more.w / 2} y={more.y + 13}>
+        MORE
+      </text>
+      <text className="label small" x={more.x + more.w / 2} y={more.y + 26}>
+        BETS
+      </text>
+
       <Spot area={field} />
       <text className="label" x={field.x + field.w / 2} y={field.y + 18}>
         FIELD
@@ -190,7 +227,7 @@ export function Felt({
 
       {/* Keyed by the roll, so that each throw starts its own movements. */}
       <g key={roll?.number ?? 0}>
-        {view.bets.map((bet) => {
+        {view.bets.filter(onFelt).map((bet) => {
           const key = betKey(bet);
           const came = from.get(key);
           return (
@@ -205,6 +242,11 @@ export function Felt({
             </g>
           );
         })}
+        {elsewhere > 0 && (
+          <g data-bet="more">
+            <Chip {...MORE_CHIP} amount={elsewhere} />
+          </g>
+        )}
         {gone.map(({ bet, amount, to }, i) => (
           <g
             // biome-ignore lint/suspicious/noArrayIndexKey: a stake and its winnings share a spot.
@@ -220,24 +262,37 @@ export function Felt({
             <Chip {...betPosition(bet)} amount={bet.chips} />
           </g>
         ))}
-        {results.map((s) => {
-          const { tone, text } = mark(s);
-          const { x, y } = betPosition(s.bet);
-          const width = text.length * 6 + 8;
-          return (
-            <g
-              key={betKey(s.bet)}
-              className={`mark ${tone}`}
-              data-mark={betKey(s.bet)}
-              transform={`translate(${x} ${y + 13})`}
-            >
-              <rect x={-width / 2} y={-7} width={width} height={14} rx={7} />
-              <text>{text}</text>
-            </g>
-          );
-        })}
+        {results
+          .filter((s) => onFelt(s.bet))
+          .map((s) => {
+            return (
+              <Mark key={betKey(s.bet)} {...betPosition(s.bet)} {...mark(s)} id={betKey(s.bet)} />
+            );
+          })}
+        {settledElsewhere.length > 0 && (
+          <Mark {...MORE_CHIP} {...net(settledElsewhere)} id="more" />
+        )}
       </g>
 
+      {onMore && (
+        // biome-ignore lint/a11y/useSemanticElements: an SVG has no button element.
+        <rect
+          className="tap"
+          role="button"
+          tabIndex={0}
+          aria-label="More bets"
+          x={more.x}
+          y={more.y}
+          width={more.w}
+          height={more.h}
+          onClick={onMore}
+          onKeyDown={(event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            onMore();
+          }}
+        />
+      )}
       {onTap &&
         ZONES.map(({ zone, area, name }) => (
           // biome-ignore lint/a11y/useSemanticElements: an SVG has no button element.

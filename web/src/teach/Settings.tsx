@@ -4,7 +4,7 @@
  */
 import "@djwirzz/components/sheet";
 import { useState } from "react";
-import { asLine, type Prefs, ROLL_COUNTS, SPEEDS, type Speed } from "../engine/prefs";
+import { asLine, type Prefs, ROLL_COUNTS, rulesDiffer, SPEEDS, type Speed } from "../engine/prefs";
 import { chips } from "../results/format";
 import type { TableRules } from "./bets";
 import "./teach.css";
@@ -57,7 +57,7 @@ export function SettingsBody({
   onNewRun: () => void;
 }) {
   const set = (change: Partial<Prefs>) => onPrefs({ ...prefs, ...change });
-  const waiting = table.field_pays !== prefs.field_pays || table.barred !== prefs.barred;
+  const waiting = rulesDiffer(table, prefs);
 
   return (
     <div className="teach settings">
@@ -129,6 +129,27 @@ export function SettingsBody({
         >
           <option value={12}>12 (most places)</option>
           <option value={2}>2 (a few places)</option>
+        </select>
+      </label>
+      <label>
+        Commission on buy and lay
+        <select
+          value={prefs.commission}
+          onChange={(e) => set({ commission: e.target.value as Prefs["commission"] })}
+        >
+          <option value="on_bet">When the bet is made</option>
+          <option value="on_win">Only on a win</option>
+        </select>
+      </label>
+      <p className="note">Many places charge only on a win, which lowers the edge.</p>
+      <label>
+        Hardways on a come-out
+        <select
+          value={prefs.hardways_on_come_out ? "on" : "off"}
+          onChange={(e) => set({ hardways_on_come_out: e.target.value === "on" })}
+        >
+          <option value="on">On (Las Vegas)</option>
+          <option value="off">Off (Atlantic City)</option>
         </select>
       </label>
       {waiting && (

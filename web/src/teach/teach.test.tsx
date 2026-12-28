@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import spec from "../../../docs/spec.md?raw";
-import { BET_IDS, BETS, betText } from "./bets";
+import { BET_IDS, BETS, betText, DEFAULT_RULES } from "./bets";
 import { HowToPlay } from "./HowToPlay";
 import { StrategyPicker } from "./StrategyPicker";
 import { STRATEGIES } from "./strategies";
@@ -56,7 +56,7 @@ describe("How to play", () => {
 });
 
 describe("a table with other rules", () => {
-  const rules = { field_pays: "pennsylvania", barred: 2 } as const;
+  const rules = { ...DEFAULT_RULES, field_pays: "pennsylvania", barred: 2 } as const;
   const shown = text(renderToStaticMarkup(<HowToPlay rules={rules} />));
 
   it("words the bets as this table has them", () => {
@@ -66,6 +66,17 @@ describe("a table with other rules", () => {
     expect(shown).toContain("This table pushes on 2.");
     expect(shown).toContain("about 5.6% on this table");
     expect(shown).not.toContain("12 pushes");
+  });
+});
+
+describe("the bets in the More bets sheet", () => {
+  it("say what each setting does to them", () => {
+    const rules = { ...DEFAULT_RULES, commission: "on_win", hardways_on_come_out: false } as const;
+    expect(betText("buy", DEFAULT_RULES).houses).toContain("Off on a come-out");
+    expect(betText("lay", DEFAULT_RULES).houses).toContain("On, on a come-out");
+    expect(betText("buy", rules).houses).toContain("only on a win");
+    expect(betText("hard_4_10", DEFAULT_RULES).houses).toContain("This table has them on.");
+    expect(betText("hard_6_8", rules).houses).toContain("This table has them off.");
   });
 });
 

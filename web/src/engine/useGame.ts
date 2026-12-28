@@ -5,7 +5,15 @@ import { useThrow } from "../table/useThrow";
 import { type Decision, Refused } from "./core";
 import { act, choose, type Game, newGame, nextRoll, suggestion, throwRoll, toRun } from "./game";
 import { addChip, takeDown, type Zone } from "./hand";
-import { lineCrossed, PACE, type Prefs, readPrefs, savePrefs, tableSettings } from "./prefs";
+import {
+  lineCrossed,
+  PACE,
+  type Prefs,
+  readPrefs,
+  rulesDiffer,
+  savePrefs,
+  tableSettings,
+} from "./prefs";
 import { tableOf } from "./view";
 
 export type Level = "play" | "coach" | "auto_bet" | "full_auto";
@@ -172,8 +180,7 @@ export function useGame() {
       if (next.above !== prefs.above || next.below !== prefs.below) {
         setLinesFrom(game.rolls.length);
       }
-      const rules = next.field_pays !== prefs.field_pays || next.barred !== prefs.barred;
-      if (rules && untouched(game)) {
+      if (rulesDiffer(prefs, next) && untouched(game)) {
         fresh(newGame({ strategy: game.strategy, settings: tableSettings(next) }));
       }
     },

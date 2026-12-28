@@ -47,6 +47,12 @@ export function ResultsBody({ run }: { run: RunResults }) {
           <dt>Total money bet</dt>
           <dd>{chips(run.totalBet)} chips</dd>
         </div>
+        {run.commission > 0 && (
+          <div>
+            <dt>Commission paid on buy and lay</dt>
+            <dd>{chips(run.commission)} chips</dd>
+          </div>
+        )}
         <div>
           <dt>Expected loss on that money</dt>
           <dd>{loss < 1 ? "under 1 chip" : `about ${chips(loss)} chips`}</dd>
@@ -68,6 +74,8 @@ export function ResultsBody({ run }: { run: RunResults }) {
       <p className="note">
         Bankroll includes the chips on the table. Total money bet counts a bet each time it wins or
         loses.
+        {run.commission > 0 &&
+          " Expected loss includes the commission on bets that were decided, not on ones taken down first."}
       </p>
     </div>
   );

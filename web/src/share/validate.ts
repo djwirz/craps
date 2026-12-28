@@ -146,49 +146,79 @@ const strategy = object({
   ),
 });
 
-const handAction: Check = (value, at) => {
-  if (isObject(value) && (value.action === "refill" || value.action === "strategy")) {
-    object({ action: oneOf("refill", "strategy") })(value, at);
-  } else {
-    object({
-      action: oneOf("set_bet"),
-      bet: oneOf(...BET_KINDS),
-      number: nullOr(number),
-      amount: chips,
-    })(value, at);
-  }
+/** The bets a format 2 run could hold: those before buy, lay and the middle of the table. */
+const FORMAT_2_KINDS = BET_KINDS.slice(0, BET_KINDS.indexOf("buy"));
+
+const handAction =
+  (kinds: readonly string[]): Check =>
+  (value, at) => {
+    if (isObject(value) && (value.action === "refill" || value.action === "strategy")) {
+      object({ action: oneOf("refill", "strategy") })(value, at);
+    } else {
+      object({
+        action: oneOf("set_bet"),
+        bet: oneOf(...kinds),
+        number: nullOr(number),
+        amount: chips,
+      })(value, at);
+    }
+  };
+
+const SETTINGS = {
+  min_bet: int(1, CHIPS),
+  max_bet: int(1, CHIPS),
+  starting_bankroll: int(1, CHIPS),
+  odds: object({ four_ten: multiple, five_nine: multiple, six_eight: multiple }),
+  lay_multiple: multiple,
+  field_pays: oneOf("las_vegas", "pennsylvania"),
+  barred: oneOf(2, 12),
+  place_on_come_out: bool,
+  come_odds_on_come_out: bool,
+  dont_come_odds_on_come_out: bool,
 };
 
-const run = object({
-  format: oneOf(2),
-  rules_version: int(1, 1_000_000),
-  core: text(20, /^\d{1,4}\.\d{1,4}\.\d{1,4}$/),
-  settings: object({
-    min_bet: int(1, CHIPS),
-    max_bet: int(1, CHIPS),
-    starting_bankroll: int(1, CHIPS),
-    odds: object({ four_ten: multiple, five_nine: multiple, six_eight: multiple }),
-    lay_multiple: multiple,
-    field_pays: oneOf("las_vegas", "pennsylvania"),
-    barred: oneOf(2, 12),
-    place_on_come_out: bool,
-    come_odds_on_come_out: bool,
-    dont_come_odds_on_come_out: bool,
-  }),
-  strategy: nullOr(strategy),
-  seed: text(64, /^[A-Za-z0-9_-]*$/),
-  dice: text(MAX_ROLLS * 2, /^(?:[1-6][1-6])*$/),
-  overrides: list(
-    object({ roll: int(1, MAX_ROLLS + 1), actions: list(handAction, 200) }),
-    MAX_ROLLS + 1,
-  ),
+const runOf = (format: 2 | 3) =>
+  object({
+    format: oneOf(format),
+    rules_version: int(1, 1_000_000),
+    core: text(20, /^\d{1,4}\.\d{1,4}\.\d{1,4}$/),
+    settings: object(
+      format === 2
+        ? SETTINGS
+        : { ...SETTINGS, commission: oneOf("on_bet", "on_win"), hardways_on_come_out: bool },
+    ),
+    strategy: nullOr(strategy),
+    seed: text(64, /^[A-Za-z0-9_-]*$/),
+    dice: text(MAX_ROLLS * 2, /^(?:[1-6][1-6])*$/),
+    overrides: list(
+      object({
+        roll: int(1, MAX_ROLLS + 1),
+        actions: list(handAction(format === 2 ? FORMAT_2_KINDS : BET_KINDS), 200),
+      }),
+      MAX_ROLLS + 1,
+    ),
+  });
+
+type Format2 = Omit<Run, "format" | "settings"> & {
+  format: 2;
+  settings: Omit<Run["settings"], "commission" | "hardways_on_come_out">;
+};
+
+/**
+ * A run from before buy, lay and the middle bets (ADR 0012). It can hold none of them, so the two
+ * settings it is given here change nothing that happens in it.
+ */
+const fromFormat2 = (run: Format2): Run => ({
+  ...run,
+  format: 3,
+  settings: { ...run.settings, commission: "on_bet", hardways_on_come_out: true },
 });
 
 export type Checked = { ok: true; run: Run } | { ok: false; reason: string };
 
 export function checkRun(value: unknown): Checked {
   try {
-    if (isObject(value) && Number.isInteger(value.format) && (value.format as number) > 2) {
+    if (isObject(value) && Number.isInteger(value.format) && (value.format as number) > 3) {
       return { ok: false, reason: "This run was made by a newer version of the page." };
     }
     if (isObject(value) && value.format === 1) {
@@ -197,8 +227,9 @@ export function checkRun(value: unknown): Checked {
         reason: "This run was made by the preview page, before the game could play.",
       };
     }
-    run(value, "run");
-    const checked = value as Run;
+    const old = isObject(value) && value.format === 2;
+    runOf(old ? 2 : 3)(value, "run");
+    const checked = old ? fromFormat2(value as Format2) : (value as Run);
     const bets = checked.overrides.some((o) => o.actions.some((a) => a.action === "strategy"));
     if (bets && checked.strategy === null) {
       return { ok: false, reason: "The run has strategy bets and no strategy." };

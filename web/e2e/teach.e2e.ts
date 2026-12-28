@@ -8,7 +8,7 @@ test("How to play opens, scrolls to the end and closes", async ({ page }) => {
   const sheet = page.locator("pb-sheet").first();
   await expect(page.getByRole("dialog", { name: "How to play" })).toBeVisible();
 
-  const last = sheet.getByText("are not at this table yet");
+  const last = sheet.getByText("This is the usual way");
   await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport();
   // Nothing in the sheet is wider than the phone.
