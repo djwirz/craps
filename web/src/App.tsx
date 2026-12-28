@@ -4,12 +4,14 @@ import { LevelSwitch } from "./LevelSwitch";
 import { ChipRail } from "./table/ChipRail";
 import { Dice } from "./table/Dice";
 import { Felt } from "./table/Felt";
+import { Teach } from "./teach/Teach";
 
 export function App() {
   return (
     <main>
       <h1 className="hidden">Craps</h1>
       <p className="preview">Preview: a sample table. Nothing plays yet.</p>
+      <Teach />
       <LevelSwitch />
       <Felt view={sample} />
       <ChipRail values={sample.chipValues} bankroll={sample.bankroll} />
