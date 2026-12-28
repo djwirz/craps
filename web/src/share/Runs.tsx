@@ -7,6 +7,7 @@ import "@djwirzz/components/sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Refused } from "../engine/core";
 import { type Game, replay, results, toRun } from "../engine/game";
+import type { Prefs } from "../engine/prefs";
 import { ManyRuns } from "../many/ManyRuns";
 import { ResultsBody } from "../results/ResultsBody";
 import "../results/results.css";
@@ -23,7 +24,15 @@ const box: Box = () => window.localStorage;
 /** `game` is the replay; a run made under other rules has none. */
 type Opened = { run: Run; token: string; game: Game | null } | { reason: string };
 
-export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
+export function Runs({
+  game,
+  onNewRun,
+  prefs,
+}: {
+  game: Game;
+  onNewRun: () => void;
+  prefs: Prefs;
+}) {
   const [open, setOpen] = useState(false);
   const [many, setMany] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -223,6 +232,7 @@ export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
         onClose={() => setMany(false)}
         chosen={game.strategy?.id ?? null}
         settings={game.state.settings}
+        stops={prefs}
       />
     </>
   );

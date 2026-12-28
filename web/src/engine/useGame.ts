@@ -5,15 +5,15 @@ import { useThrow } from "../table/useThrow";
 import { type Decision, Refused } from "./core";
 import { act, choose, type Game, newGame, nextRoll, suggestion, throwRoll, toRun } from "./game";
 import { addChip, takeDown, type Zone } from "./hand";
+import { lineCrossed, PACE, type Prefs, readPrefs, savePrefs, tableSettings } from "./prefs";
 import { tableOf } from "./view";
 
 export type Level = "play" | "coach" | "auto_bet" | "full_auto";
 
-/** A full-auto run stops itself after this many rolls, and can be told to go on. */
-export const RUN_LENGTH = 200;
-/** How long the table is left to be read before the strategy changes it, and before the next throw. */
-const SETTLE_MS = 600;
-const PACE_MS = 500;
+const box = () => window.localStorage;
+
+/** Whether a run has had nothing done to it, so it can be swapped for another without loss. */
+const untouched = (game: Game) => game.rolls.length === 0 && game.log.length === 0;
 
 const isAuto = (level: Level) => level === "auto_bet" || level === "full_auto";
 
@@ -38,11 +38,15 @@ export function hasWork(game: Game, decision: Decision) {
 }
 
 export function useGame() {
-  const [game, setGame] = useState(() => newGame());
+  const [prefs, setPrefsState] = useState(() => readPrefs(box));
+  const [game, setGame] = useState(() => newGame({ settings: tableSettings(prefs) }));
   const [level, setLevel] = useState<Level>("play");
   const [paused, setPaused] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [stopAt, setStopAt] = useState(RUN_LENGTH);
+  /** The roll from which the roll stop counts. */
+  const [countFrom, setCountFrom] = useState(0);
+  /** Lines crossed up to this roll have been seen. */
+  const [linesFrom, setLinesFrom] = useState(0);
   /** Why the last tap did nothing. */
   const [refused, setRefused] = useState<string | null>(null);
   /** A fault, not a refusal: shown with the run so it can be replayed (spec §7). */
@@ -51,9 +55,21 @@ export function useGame() {
   const [placed, setPlaced] = useState<Decision | null>(null);
 
   const table = useMemo(() => tableOf(game), [game]);
-  const { shown, throwing } = useThrow(table);
+  // At the fast speed Full auto does not wait for the dice to land.
+  const { shown, throwing } = useThrow(table, !(level === "full_auto" && prefs.speed === "fast"));
   const decision = useMemo(() => (fault ? null : suggestion(game)), [game, fault]);
   const busy = throwing || ended || fault !== null;
+
+  /** The stop rules (spec §6). They pause Full auto; they change nothing about the run. */
+  const stopAt = countFrom + prefs.stopRolls;
+  const lineStop = level === "full_auto" ? lineCrossed(game.bankroll, linesFrom, prefs) : null;
+  const atStop = level === "full_auto" && (game.rolls.length >= stopAt || lineStop !== null);
+
+  /** Carries on past whichever stop rule has fired. */
+  const keepGoing = () => {
+    if (game.rolls.length >= stopAt) setCountFrom(game.rolls.length);
+    setLinesFrom(game.rolls.length);
+  };
 
   /** Runs a step on the game, keeping it only if all of it worked. */
   const step = (change: (from: Game) => Game) => {
@@ -92,13 +108,15 @@ export function useGame() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: bet and toss are remade from these.
   useEffect(() => {
-    if (busy || !isAuto(level) || !decision) return;
-    if (hasWork(game, decision)) return later(bet, SETTLE_MS);
+    // A stopped run is left as the last roll left it.
+    if (busy || !isAuto(level) || !decision || atStop) return;
+    const pace = PACE[level === "full_auto" ? prefs.speed : "normal"];
+    if (hasWork(game, decision)) return later(bet, pace.settle);
     const stuck = decision.short || decision.stop;
-    if (level === "full_auto" && !paused && !stuck && game.rolls.length < stopAt) {
-      return later(toss, PACE_MS);
+    if (level === "full_auto" && !paused && !stuck) {
+      return later(toss, pace.throwAfter);
     }
-  }, [game, level, paused, busy, decision, stopAt]);
+  }, [game, level, paused, busy, decision, atStop, prefs.speed]);
 
   const hand = (action: HandAction) => step((from) => act(from, action));
 
@@ -121,7 +139,8 @@ export function useGame() {
     setGame(next);
     setEnded(false);
     setPaused(false);
-    setStopAt(RUN_LENGTH);
+    setCountFrom(0);
+    setLinesFrom(0);
     setRefused(null);
     setFault(null);
     setPlaced(null);
@@ -138,27 +157,44 @@ export function useGame() {
     fault,
     refused,
     placed,
-    atStop: level === "full_auto" && game.rolls.length >= stopAt,
+    atStop,
+    lineStop,
+    stopAt,
+    prefs,
+    /**
+     * Takes new settings. A run keeps the table rules it began with, so those reach a run with
+     * nothing done to it at once, and otherwise wait for a new one.
+     */
+    setPrefs: (next: Prefs) => {
+      setPrefsState(next);
+      savePrefs(box, next);
+      // A newly set line looks only at rolls still to come.
+      if (next.above !== prefs.above || next.below !== prefs.below) {
+        setLinesFrom(game.rolls.length);
+      }
+      const rules = next.field_pays !== prefs.field_pays || next.barred !== prefs.barred;
+      if (rules && untouched(game)) {
+        fresh(newGame({ strategy: game.strategy, settings: tableSettings(next) }));
+      }
+    },
     setLevel: (next: Level) => {
       setLevel(next);
       setPaused(false);
       setRefused(null);
-      // Picking full auto again after its stop means carry on.
-      if (next === "full_auto" && game.rolls.length >= stopAt) {
-        setStopAt(game.rolls.length + RUN_LENGTH);
-      }
+      // Picking full auto again after its stop means carry on, and a line crossed by hand is past.
+      if (next === "full_auto") keepGoing();
     },
     bet,
     toss,
     tap,
     refill: () => !busy && hand({ action: "refill" }),
     pause: () => setPaused((p) => !p),
-    keepGoing: () => setStopAt(game.rolls.length + RUN_LENGTH),
+    keepGoing,
     end: () => {
       setEnded(true);
       setLevel("play");
     },
-    newRun: () => fresh(newGame({ strategy: game.strategy })),
+    newRun: () => fresh(newGame({ strategy: game.strategy, settings: tableSettings(prefs) })),
     choose: (strategy: Strategy) => {
       const next = choose(game, strategy);
       if (next.rolls.length === 0 && game.rolls.length > 0) fresh(next);

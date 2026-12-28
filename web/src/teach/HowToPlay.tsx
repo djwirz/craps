@@ -1,10 +1,30 @@
-/** The body of the How to play sheet: the come-out, each bet, and where casinos differ. */
-import { BET_IDS, BETS } from "./bets";
+/** The body of the How to play sheet: the page, the come-out, each bet, and where casinos differ. */
+import { BET_IDS, betText, DEFAULT_RULES, type TableRules } from "./bets";
 
-export function HowToPlay() {
+export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
+  const vegas = rules.field_pays === "las_vegas";
   return (
     <div className="teach">
       <p>Play money. Every bet here except odds has a house edge, and nothing you do changes it.</p>
+
+      <h3>Using this page</h3>
+      <ul>
+        <li>Pick a chip, then tap a spot to bet it. Tap again to add another.</li>
+        <li>
+          To take a bet down, pick <strong>Take down</strong> and tap it.
+        </li>
+        <li>Press Roll, or tap or flick the dice.</li>
+        <li>
+          <strong>Play:</strong> you bet and roll. <strong>Coach:</strong> a strategy says what to
+          bet and why, and you can accept it in one tap. <strong>Auto bet:</strong> the strategy
+          bets and you roll. <strong>Full auto:</strong> it bets and the page rolls, with pause.
+        </li>
+        <li>A bet of your own hands control back to you.</li>
+        <li>
+          The gear sets how fast Full auto goes and when it stops: after a number of rolls, or when
+          your chips rise or fall to a line. It also stops when a bet does not fit your bankroll.
+        </li>
+      </ul>
 
       <h3>The roll</h3>
       <p>
@@ -22,7 +42,7 @@ export function HowToPlay() {
 
       <h3>Bets and pays</h3>
       {BET_IDS.map((id) => {
-        const bet = BETS[id];
+        const bet = betText(id, rules);
         return (
           <section className="bet" key={id} data-bet-text={id}>
             <h4>{bet.name}</h4>
@@ -40,7 +60,11 @@ export function HowToPlay() {
           </section>
         );
       })}
-      <p className="note">House edge is per bet resolved.</p>
+      <p className="note">
+        House edge is per bet resolved: it is what a bet costs on average. An edge of 1.4% means
+        about 14 chips lost for every 1,000 chips bet that way. Any one night can be far from the
+        average.
+      </p>
 
       <h3>At this table</h3>
       <ul>
@@ -65,19 +89,21 @@ export function HowToPlay() {
 
       <h3>Where casinos differ</h3>
       <p>
-        This table uses the common published rule. Where there is another choice, it is planned as a
-        setting; there are no settings yet.
+        This table starts with the common published rule. The gear changes the first two; a change
+        takes effect on a new run.
       </p>
       <ul>
         <li>
-          <strong>Field:</strong> Las Vegas (used here) or Pennsylvania, which pays 2 to 1 on 12
-          instead of 3 to 1.
+          <strong>Field:</strong> Las Vegas pays 3 to 1 on 12; Pennsylvania pays 2 to 1. This table:{" "}
+          {vegas ? "Las Vegas" : "Pennsylvania"}.
         </li>
         <li>
-          <strong>Don't bets:</strong> 12 pushes (used here); a few places bar 2 instead.
+          <strong>Don't bets:</strong> most places push on 12; a few on 2 instead. This table:{" "}
+          {rules.barred}.
         </li>
         <li>
-          <strong>Odds:</strong> "3-4-5x" (used here) is what most casinos allow.
+          <strong>Odds:</strong> "3-4-5x" is what most casinos allow. Some allow more or less; this
+          table offers 3-4-5x only.
         </li>
         <li>
           <strong>On a come-out:</strong> Place bets and Come odds are off, and Don't come odds are

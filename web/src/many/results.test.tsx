@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { newTable } from "../engine/core";
+import type { Lines } from "../engine/prefs";
 import { STATEMENT } from "../share/picture";
 import { STRATEGIES } from "../teach/strategies";
 import { runBatch } from "./batch";
@@ -8,6 +9,11 @@ import { ManyResults } from "./ManyResults";
 import { ManyRuns } from "./ManyRuns";
 
 const settings = newTable({}).settings;
+const stops: Lines & { stopRolls: number } = { stopRolls: 200, above: null, below: null };
+const sheet = (set = stops) =>
+  renderToStaticMarkup(
+    <ManyRuns open onClose={() => {}} chosen={null} settings={settings} stops={set} />,
+  );
 const two = STRATEGIES.slice(0, 2).map((s) => s.file);
 const shown = (strategies: typeof two) =>
   renderToStaticMarkup(
@@ -19,9 +25,13 @@ const shown = (strategies: typeof two) =>
 
 describe("many runs on screen", () => {
   it("carries the statement", () => {
-    expect(
-      renderToStaticMarkup(<ManyRuns open onClose={() => {}} chosen={null} settings={settings} />),
-    ).toContain(STATEMENT);
+    expect(sheet()).toContain(STATEMENT);
+  });
+
+  it("starts at the roll stop, and says it does not use the chip lines", () => {
+    expect(sheet({ ...stops, stopRolls: 50 })).toMatch(/<option value="50" selected="">/);
+    expect(sheet()).not.toContain("stop lines are not used");
+    expect(sheet({ ...stops, below: 500 })).toContain("stop lines are not used");
   });
 
   it.each([
