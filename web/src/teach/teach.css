@@ -1,0 +1,110 @@
+.teach-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pb-space-2);
+}
+
+.teach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-3);
+  font-size: var(--pb-font-size-md);
+}
+.teach h3,
+.teach h4,
+.teach ul,
+.teach dl,
+.teach dd {
+  margin: 0;
+}
+.teach h3 {
+  margin-top: var(--pb-space-2);
+  font-size: var(--pb-font-size-lg);
+}
+.teach ul {
+  padding-left: 1.2em;
+}
+.teach .note {
+  color: var(--pb-color-muted);
+  font-size: 13px;
+}
+
+.teach .bet {
+  padding: var(--pb-space-3);
+  border: 1px solid var(--pb-color-line);
+  border-radius: var(--pb-radius-md);
+}
+.teach dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px var(--pb-space-3);
+  margin-top: var(--pb-space-2);
+}
+.teach dt {
+  color: var(--pb-color-muted);
+}
+.teach .houses {
+  margin-top: var(--pb-space-2);
+  padding-left: var(--pb-space-2);
+  border-left: 3px solid var(--pb-color-gold);
+  font-size: 13px;
+}
+
+.teach details {
+  border: 1px solid var(--pb-color-line);
+  border-radius: var(--pb-radius-md);
+  padding: 0 var(--pb-space-3);
+}
+.teach details[open] {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--pb-space-3);
+}
+.teach details[open] > * + * {
+  margin-top: var(--pb-space-2);
+}
+.teach summary {
+  min-height: 44px;
+  padding: var(--pb-space-2) 0;
+  cursor: pointer;
+}
+.teach summary .name {
+  font-weight: 700;
+}
+.teach summary .summary {
+  display: block;
+  color: var(--pb-color-muted);
+  font-size: 13px;
+}
+.teach .risk,
+.teach .chosen {
+  margin-left: var(--pb-space-2);
+  padding: 0 var(--pb-space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--pb-radius-md);
+  font-size: 12px;
+}
+.teach .risk {
+  color: var(--pb-color-gold);
+}
+.teach .warning {
+  padding: var(--pb-space-2);
+  border: 2px solid var(--pb-color-gold);
+  border-radius: var(--pb-radius-md);
+}
+.teach table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.teach th,
+.teach td {
+  padding: var(--pb-space-1) var(--pb-space-2) var(--pb-space-1) 0;
+  border-bottom: 1px solid var(--pb-color-line);
+  vertical-align: top;
+}
+.teach thead th {
+  color: var(--pb-color-muted);
+  font-weight: 400;
+}
