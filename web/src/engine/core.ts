@@ -109,6 +109,67 @@ export const decide = (strategy: Strategy, state: State, memory: Memory) =>
     ),
   );
 
+/** One run of a batch (docs/craps-boundary.md, "Many runs"). Chips count the table too. */
+export interface BatchRun {
+  seed: string;
+  ended: "rolls" | "short" | "stop";
+  rolls: number;
+  start: number;
+  end: number;
+  high: number;
+  low: number;
+  total_bet: number;
+  /** Millionths of a chip. */
+  expected_loss_micro: number;
+  capped: boolean;
+  stop: string | null;
+  curve: number[] | null;
+}
+/** Each percentile is one run's own value. */
+export interface Spread {
+  min: number;
+  p10: number;
+  p25: number;
+  median: number;
+  p75: number;
+  p90: number;
+  max: number;
+  total: number;
+}
+export interface BatchSummary {
+  runs: number;
+  short: number;
+  stopped: number;
+  capped: number;
+  /** Runs that ended with more than they started with. */
+  ahead: number;
+  end: Spread;
+  total_bet: Spread;
+  expected_loss_micro: Spread;
+}
+export interface Comparison {
+  a: BatchSummary;
+  b: BatchSummary;
+  /** `a`'s end less `b`'s, seed by seed. */
+  difference: Spread;
+  a_ahead: number;
+  b_ahead: number;
+  level: number;
+}
+
+export const batch = (
+  strategy: Strategy,
+  request: { settings: Settings; rolls: number; seeds: string[]; curves: number },
+) =>
+  read<{ runs: BatchRun[] }>(wasm.batch_json(JSON.stringify(strategy), JSON.stringify(request)))
+    .runs;
+
+export const batchSummary = (runs: BatchRun[]) =>
+  read<{ summary: BatchSummary }>(wasm.batch_summary_json(JSON.stringify(runs))).summary;
+
+export const compare = (a: BatchRun[], b: BatchRun[]) =>
+  read<Comparison>(wasm.compare_json(JSON.stringify(a), JSON.stringify(b)));
+
 export function throwDice(seed: string, rollNumber: number) {
   return read<{ die1: number; die2: number }>(wasm.throw_json(seed, rollNumber));
 }

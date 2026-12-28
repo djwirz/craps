@@ -1,0 +1,146 @@
+.many,
+.many-results,
+.many-results section,
+.opened-run,
+.opens,
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-2);
+}
+.many {
+  font-size: var(--pb-font-size-md);
+}
+.many-results {
+  gap: var(--pb-space-4);
+}
+.many h3,
+.many h4 {
+  margin: 0;
+  font-size: var(--pb-font-size-md);
+}
+.many h3 {
+  font-size: var(--pb-font-size-lg);
+}
+.many .note,
+.many-statement {
+  color: var(--pb-color-muted);
+  font-size: var(--pb-font-size-sm);
+}
+.many .warn {
+  color: var(--pb-color-warn);
+}
+.many-statement {
+  text-align: center;
+}
+
+.many form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pb-space-2);
+}
+.many label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--pb-color-muted);
+  font-size: var(--pb-font-size-sm);
+}
+.many select,
+.many .go,
+.picks button {
+  min-height: 44px;
+  border: 1px solid var(--pb-color-muted);
+  border-radius: var(--pb-radius-sm);
+  background: var(--pb-color-surface);
+  color: var(--pb-color-text);
+  font-family: var(--pb-font-family-sans);
+  /* Smaller text in a field makes iOS zoom the page. */
+  font-size: 16px;
+}
+.many .go {
+  grid-column: 1 / -1;
+  border-color: var(--pb-color-gold);
+  color: var(--pb-color-gold);
+  font-weight: 700;
+  cursor: pointer;
+}
+.progress progress {
+  width: 100%;
+  accent-color: var(--pb-color-gold);
+}
+.many textarea {
+  min-height: 88px;
+  font-size: 11px;
+}
+
+.many table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--pb-font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+.many th,
+.many td {
+  padding: var(--pb-space-1) 0 var(--pb-space-1) var(--pb-space-2);
+  border-bottom: 1px solid var(--pb-color-line);
+  text-align: right;
+  vertical-align: top;
+}
+.many tbody th {
+  padding-left: 0;
+  color: var(--pb-color-muted);
+  font-weight: 400;
+  text-align: left;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pb-space-2);
+}
+.picks button {
+  padding: 0 var(--pb-space-3);
+  font-size: var(--pb-font-size-sm);
+  cursor: pointer;
+}
+.picks button[aria-pressed="true"] {
+  border-color: var(--pb-color-gold);
+  color: var(--pb-color-gold);
+}
+
+.many .side-0 {
+  color: var(--pb-color-gold);
+}
+.many .side-1 {
+  color: var(--pb-color-text);
+}
+
+.curves {
+  display: block;
+  width: 100%;
+}
+.curves text {
+  fill: var(--pb-color-muted);
+  font-size: 11px;
+  dominant-baseline: central;
+}
+.curves .amount,
+.curves .last {
+  text-anchor: end;
+}
+.curves .start {
+  stroke: var(--pb-color-muted);
+  stroke-dasharray: 4 4;
+  opacity: 0.6;
+}
+.curves polyline {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.curves circle {
+  fill: currentcolor;
+}

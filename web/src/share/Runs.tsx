@@ -7,111 +7,25 @@ import "@djwirzz/components/sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Refused } from "../engine/core";
 import { type Game, replay, results, toRun } from "../engine/game";
+import { ManyRuns } from "../many/ManyRuns";
 import { ResultsBody } from "../results/ResultsBody";
 import "../results/results.css";
-import { decodeRun, encodeRun, linkFor, MAX_TOKEN } from "./codec";
+import { decodeRun, encodeRun, MAX_TOKEN } from "./codec";
 import { rulesNote } from "./core";
-import { download, shareFile } from "./files";
-import { picturePng, STATEMENT } from "./picture";
+import { STATEMENT } from "./picture";
+import { RunCard, titleOf } from "./RunCard";
 import { type Run, rolls } from "./run";
-import { type Box, clearRuns, deleteRun, type Listed, listRuns, saveRun } from "./store";
+import { type Box, clearRuns, deleteRun, type Listed, listRuns } from "./store";
 import "./share.css";
 
 const box: Box = () => window.localStorage;
 
-const titleOf = (run: Run) => run.strategy?.name ?? "Played by hand";
-
 /** `game` is the replay; a run made under other rules has none. */
 type Opened = { run: Run; token: string; game: Game | null } | { reason: string };
 
-function RunCard({
-  run,
-  token,
-  game,
-  onSaved,
-}: {
-  run: Run;
-  token: string;
-  game: Game | null;
-  onSaved: () => void;
-}) {
-  const [said, setSaid] = useState("");
-  const link = linkFor(token, `${location.origin}${location.pathname}`);
-  const note = rulesNote(run);
-  const { min_bet, max_bet, starting_bankroll } = run.settings;
-
-  return (
-    <div className="run-card">
-      <p>
-        <strong>{titleOf(run)}</strong>: {rolls(run)} rolls, starting with {starting_bankroll},
-        table {min_bet} to {max_bet}.
-      </p>
-      {note && <p className="warn">{note}</p>}
-      <div className="run-actions">
-        <pb-button
-          variant="secondary"
-          onClick={() => {
-            setSaid(saveRun(box, token) ?? "Saved on this device.");
-            onSaved();
-          }}
-        >
-          Save
-        </pb-button>
-        <pb-button
-          variant="secondary"
-          onClick={() =>
-            download(new File([token], `craps-run-${rolls(run)}-rolls.txt`, { type: "text/plain" }))
-          }
-        >
-          Download file
-        </pb-button>
-        {link && (
-          <pb-button
-            variant="secondary"
-            onClick={() =>
-              navigator.clipboard.writeText(link).then(
-                () => setSaid("Link copied."),
-                () => setSaid("Copy the link from the box."),
-              )
-            }
-          >
-            Copy link
-          </pb-button>
-        )}
-        {game && (
-          <pb-button
-            variant="secondary"
-            onClick={() =>
-              picturePng({ results: results(game), title: titleOf(run) }).then(
-                (png) => shareFile(new File([png], "craps-results.png", { type: "image/png" })),
-                () => setSaid("This browser could not draw the picture."),
-              )
-            }
-          >
-            Result picture
-          </pb-button>
-        )}
-      </div>
-      {link ? (
-        <input
-          className="run-link"
-          aria-label="Link to this run"
-          readOnly
-          value={link}
-          onFocus={(event) => event.target.select()}
-        />
-      ) : (
-        <p className="note">This run is too long for a link. Send the file instead.</p>
-      )}
-      <p className="note" role="status">
-        {said}
-      </p>
-    </div>
-  );
-}
-
 export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
   const [open, setOpen] = useState(false);
+  const [many, setMany] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [saved, setSaved] = useState<Listed[] | { problem: string }>([]);
   /** The run on screen, as a token. */
@@ -181,6 +95,15 @@ export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
       </pb-button>
       <pb-sheet label="Runs" open={open} onpb-close={() => setOpen(false)}>
         <div className="runs">
+          <pb-button
+            variant="secondary"
+            onClick={() => {
+              setOpen(false);
+              setMany(true);
+            }}
+          >
+            Many runs and comparing
+          </pb-button>
           {opened && (
             <section aria-label="Opened run">
               <h3>Opened run</h3>
@@ -295,6 +218,12 @@ export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
           {STATEMENT}
         </p>
       </pb-sheet>
+      <ManyRuns
+        open={many}
+        onClose={() => setMany(false)}
+        chosen={game.strategy?.id ?? null}
+        settings={game.state.settings}
+      />
     </>
   );
 }

@@ -34,14 +34,17 @@
   flex: 1;
 }
 .runs .note,
+.run-card .note,
 .runs small,
 .runs-statement {
   color: var(--pb-color-muted);
   font-size: var(--pb-font-size-sm);
 }
+.run-card .note:empty,
 .runs .note:empty {
   display: none;
 }
+.run-card .warn,
 .runs .warn,
 .runs .sample {
   color: var(--pb-color-warn);
@@ -57,7 +60,8 @@
   flex-wrap: wrap;
   gap: var(--pb-space-2);
 }
-.runs input {
+.runs input,
+.run-card input {
   width: 100%;
   min-height: 44px;
   font-size: 16px;
