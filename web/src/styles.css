@@ -1,0 +1,188 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--pb-color-bg);
+  color: var(--pb-color-text);
+  font-family: var(--pb-font-family-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-2);
+  max-width: 480px;
+  height: 100dvh;
+  margin: 0 auto;
+  padding: max(var(--pb-space-1), env(safe-area-inset-top))
+    max(var(--pb-space-2), env(safe-area-inset-right))
+    max(var(--pb-space-1), env(safe-area-inset-bottom))
+    max(var(--pb-space-2), env(safe-area-inset-left));
+}
+
+p {
+  margin: 0;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.preview,
+.statement {
+  color: var(--pb-color-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* The felt takes whatever height the controls leave, and scales to fit it. */
+.felt {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border-radius: var(--pb-radius-md);
+  background: var(--pb-color-felt);
+  user-select: none;
+}
+
+.felt text,
+.chip text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.spot {
+  fill: none;
+  stroke: var(--pb-color-cream);
+  stroke-width: 1.2;
+}
+.spot.dark {
+  fill: var(--pb-color-felt-dark);
+}
+.spot.dashed {
+  stroke-dasharray: 4 3;
+}
+.rule {
+  stroke: var(--pb-color-cream);
+  stroke-width: 0.6;
+  opacity: 0.6;
+}
+.number-band {
+  fill: var(--pb-color-felt-dark);
+}
+.number-band.on {
+  fill: var(--pb-color-gold);
+}
+.number {
+  fill: var(--pb-color-cream);
+  font:
+    700 22px Georgia,
+    serif;
+}
+.number.on {
+  fill: var(--pb-color-felt-dark);
+}
+.label {
+  fill: var(--pb-color-cream);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.label.big {
+  font-size: 18px;
+}
+.label.small {
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+.field-numbers {
+  fill: var(--pb-color-gold);
+  font-size: 17px;
+}
+.tiny {
+  fill: var(--pb-color-cream);
+  font-size: 7px;
+  opacity: 0.75;
+}
+.puck circle {
+  fill: #fff;
+  stroke: #000;
+}
+.puck text {
+  fill: #000;
+  font-size: 8px;
+  font-weight: 800;
+}
+
+.chip .disc {
+  stroke: #000;
+  stroke-width: 0.8;
+}
+.chip .ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+}
+.chip .value {
+  fill: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.chip.c1 .disc {
+  fill: #555;
+}
+.chip.c5 .disc {
+  fill: #b3261e;
+}
+.chip.c25 .disc {
+  fill: #1b6b2f;
+  stroke: #fff;
+}
+.chip.c100 .disc {
+  fill: #111;
+}
+.rail .chip .value {
+  font-size: 14px;
+}
+
+.rail,
+.throw {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pb-space-3);
+}
+.chips {
+  height: 44px;
+}
+.bankroll {
+  font-size: var(--pb-font-size-md);
+}
+.bankroll strong {
+  font-size: 20px;
+}
+.dice {
+  height: 44px;
+}
+.die {
+  fill: var(--pb-color-cream);
+}
+.pip {
+  fill: #1c1b19;
+}
+.throw pb-button {
+  flex: 1;
+  max-width: 200px;
+  --pb-button-min-height: 48px;
+}
