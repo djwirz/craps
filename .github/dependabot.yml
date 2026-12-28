@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Actions stay pinned to full commit SHAs; Dependabot moves the SHA and its version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # Minor and patch updates arrive together; each major gets its own pull request.
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: monthly
+    groups:
+      web:
+        patterns: ["*"]
+        update-types: [minor, patch]
