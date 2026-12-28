@@ -119,8 +119,11 @@ const relevant = (s: Settings): Partial<Settings> => ({
 
 const known = new Map<string, number>();
 
-export function houseEdge(settings: Settings, bet: BetId): number {
+export function houseEdge(settings: Settings, { kind, number }: BetId): number {
   const table = relevant(settings);
+  // A Come bet is one bet however it is decided, so its number does not change its edge.
+  const travels = kind === "come" || kind === "dont_come";
+  const bet = { kind, number: travels ? null : number };
   const key = `${JSON.stringify(table)}|${bet.kind}|${bet.number}`;
   let edge = known.get(key);
   if (edge === undefined) {
