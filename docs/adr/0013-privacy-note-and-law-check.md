@@ -14,7 +14,7 @@ ADR 0003 asks, before the game is shared widely, for a privacy note, a decision 
 ## Decision
 - The privacy note is [docs/privacy.md](../privacy.md), with a short form at the end of How to play. A change to what the page stores, sends or loads changes both in the same pull request.
 - The law check is [docs/law-check.md](../law-check.md), dated, marked as not legal advice, and repeated before any charge, any app-store release or promotion in the places it names.
-- The age notice is **not decided here**. The owner chooses; the options are in the law check, and a later ADR records the choice.
+- **No age notice.** The owner's choice, from the options in the law check: nothing in the page says who it is for, and nothing asks.
 - Iron Cross cites an article with no affiliate or online-gambling links in place of a casino-affiliate page. What the strategy does is unchanged.
 
 ## Why
@@ -22,5 +22,5 @@ The note is only worth having if the person playing can read it and it stays tru
 
 ## Consequences
 - Two places to keep in step.
-- Wide sharing still waits on the age-notice decision.
+- The strictest ratings put simulated gambling at 18+, and the page does not say so. A change of mind needs a new ADR.
 - Wizard of Odds, cited for two strategies and in the spec and ADR 0007, also carries casino affiliate offers. The page shows its name and no link. Whether to replace those citations is the owner's to decide.

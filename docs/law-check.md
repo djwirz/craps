@@ -33,8 +33,8 @@ These rate games and apps. As far as we found, none of the first three reaches a
 - Children's privacy and online safety laws. The page collects nothing itself (see [privacy](privacy.md)), but we did not check what those laws ask of a site with gambling themes.
 - Whether an app-store version would be accepted. That needs its own check.
 
-## Age notice: open
-The owner decides. What comparable free craps games showed when their pages were read on 2026-12-28 (page text only; we did not click through them):
+## Age notice: none
+The owner decided against one on 2026-12-28 (ADR 0013). What comparable free craps games showed when their pages were read on 2026-12-28 (page text only; we did not click through them):
 
 | Game | Age wording |
 |---|---|
@@ -49,7 +49,7 @@ Options:
 2. **One line, "For adults (18+)",** beside the play-money statement or in How to play. Nothing to tap, nothing stored.
 3. **A tap-to-confirm screen.** Friction, a stored flag, and easy to click through. A date of birth would mean collecting personal data.
 
-**Recommended: 2.** It matches the strictest ratings and the one comparable web game that states an age, costs a line, and keeps the privacy note as it is. It does not verify anyone's age.
+**Chosen: 1.** Option 2 had been suggested, as it matches the strictest ratings.
 
 ## Look again
 Before anything is charged for, before an app-store release, or if the page is promoted in Washington or Australia.
