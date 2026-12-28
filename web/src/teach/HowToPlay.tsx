@@ -49,6 +49,14 @@ export function HowToPlay() {
           Chips are whole numbers. A bet that would not pay in whole chips is refused; winnings are
           never rounded.
         </li>
+        <li>
+          A winning Pass or Don't pass bet stays on the line; its winnings, and any odds with
+          theirs, go to your bankroll.
+        </li>
+        <li>A winning Come or Don't come bet comes down, with its odds.</li>
+        <li>A winning Place bet stays up and only the winnings are paid.</li>
+        <li>A losing bet is collected. A pushed bet stays.</li>
+        <li>Come odds can be added or changed on a come-out, though they are off.</li>
         <li>Pass and Come cannot be taken down or reduced once they have a number.</li>
         <li>Don't pass and Don't come can be taken down or reduced, but not added to.</li>
         <li>Odds and Place bets can change between rolls.</li>

@@ -35,7 +35,7 @@ const SUMMARIES: Record<string, string> = {
 /** Said before a strategy runs (docs/strategies.md, "Do they work at this table?"). */
 const WARNINGS: Record<string, string> = {
   "the-111":
-    "High risk: it has far more on the table than the others. In a rough simulation at a minimum of 5, starting with 1000 chips, about one session in four could not cover a bet before 200 rolls.",
+    "High risk: it has far more on the table than the others. In a rough simulation at a minimum of 5, starting with 1000 chips, about one session in four could not cover a bet before 200 rolls, which pauses the run.",
 };
 
 const ORDER = ["arnold", "three-point-molly", "iron-cross", "the-111", "five-count"];
