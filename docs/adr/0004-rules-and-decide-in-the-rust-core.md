@@ -1,7 +1,7 @@
 # 4. Rules and strategy decisions live in the Rust core
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 The owner decided that rules belong in the Rust core (`rules-core`), loaded in the browser as WebAssembly. That core holds crapless rules today, ships a WebAssembly package from its releases, and its spec says no new games' rules. Where the strategy logic goes is open.

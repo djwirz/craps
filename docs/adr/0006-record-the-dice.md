@@ -1,7 +1,7 @@
 # 6. A run records its dice
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 Runs must replay exactly, be shared, and let two strategies meet the same dice.
