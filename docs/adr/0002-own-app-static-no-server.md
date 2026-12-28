@@ -1,7 +1,7 @@
 # 2. Its own app, solo and static first
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 The owner decided on 2026-12-28 that regular craps is its own app in its own repo, named `craps`, starting with no server. It is a playable game with strategy coaching and auto play. It and crapless are meant to end up working the same way. Crapless has a server that decides dice, bets and bankrolls, because players share a table.

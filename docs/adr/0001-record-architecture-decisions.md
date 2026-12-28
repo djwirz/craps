@@ -1,7 +1,7 @@
 # 1. Record architecture decisions
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 The app will be built with Claude Code and may sit untouched between sessions. Decisions made in chat get lost.
