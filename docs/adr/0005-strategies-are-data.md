@@ -1,7 +1,7 @@
 # 5. Strategies are data, with one decide function
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 The app must play a strategy, explain it, replay it and compare it. Strategies differ a lot: some react to where a travelling bet went, some count hits, one only waits.
