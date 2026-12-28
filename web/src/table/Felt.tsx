@@ -1,5 +1,6 @@
-/** The felt, drawn from a TableView. Display only: it decides nothing. */
-import { PLACE_NUMBERS, type TableView } from "../view";
+/** The felt, drawn from a TableView and the roll that led to it. Display only: it decides nothing. */
+import type { CSSProperties } from "react";
+import { type Bet, PLACE_NUMBERS, type TableView } from "../view";
 import { Chip } from "./Chip";
 import {
   AREAS,
@@ -12,6 +13,8 @@ import {
   HEIGHT,
   WIDTH,
 } from "./layout";
+import { arrivals, leaving, mark, type Roll } from "./roll";
+import "./throw.css";
 
 function Spot({ area, className = "" }: { area: Area; className?: string }) {
   return (
@@ -26,16 +29,50 @@ function Spot({ area, className = "" }: { area: Area; className?: string }) {
   );
 }
 
+const spoken = (bet: Bet) => betKey(bet).replaceAll("_", " ").replaceAll("-", " ");
+
 function summary({ point, bets }: TableView) {
   const on = point === null ? "No point" : `Point ${point}`;
-  const each = bets.map((b) => `${betKey(b).replaceAll("_", " ").replaceAll("-", " ")} ${b.chips}`);
+  const each = bets.map((b) => {
+    const cut = b.asked === undefined ? "" : ` at the table maximum, asked ${b.asked}`;
+    return `${spoken(b)} ${b.chips}${cut}`;
+  });
   return `${on}. Bets: ${each.join(", ") || "none"}.`;
 }
 
-export function Felt({ view }: { view: TableView }) {
+/** How far a chip that came from another spot has to slide. */
+function slide(from: Bet, to: Bet): CSSProperties {
+  const a = betPosition(from);
+  const b = betPosition(to);
+  return { "--dx": `${a.x - b.x}px`, "--dy": `${a.y - b.y}px` } as CSSProperties;
+}
+
+/** The "lowered to the table maximum" mark, just above the chip (spec §4). */
+function Lowered({ bet, asked }: { bet: Bet; asked: number }) {
+  const { x, y } = betPosition(bet);
+  return (
+    <g className="table-max" transform={`translate(${x} ${y - 17})`}>
+      <rect x={-24} y={-9} width={48} height={18} rx={4} />
+      <text y={-4}>TABLE MAX</text>
+      <text y={5}>asked {asked}</text>
+    </g>
+  );
+}
+
+export function Felt({ view, roll = null }: { view: TableView; roll?: Roll | null }) {
+  const table = { view, roll };
+  const from = arrivals(table);
+  const gone = leaving(table);
+  const results = roll?.settlements ?? [];
+  const told = results.map((s) => `${spoken(s.bet)} ${mark(s).text}`).join(", ");
   const { dont_come, come, field, dont_pass, pass, odds } = AREAS;
   return (
-    <svg className="felt" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={summary(view)}>
+    <svg
+      className="felt"
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      role="img"
+      aria-label={`${summary(view)}${told ? ` Last roll: ${told}.` : ""}`}
+    >
       {PLACE_NUMBERS.map((n) => {
         const x = columnLeft(n);
         const on = view.point === n;
@@ -102,11 +139,50 @@ export function Felt({ view }: { view: TableView }) {
         ODDS
       </text>
 
-      {view.bets.map((bet) => (
-        <g key={betKey(bet)} data-bet={betKey(bet)}>
-          <Chip {...betPosition(bet)} amount={bet.chips} />
-        </g>
-      ))}
+      {/* Keyed by the roll, so that each throw starts its own movements. */}
+      <g key={roll?.number ?? 0}>
+        {view.bets.map((bet) => {
+          const key = betKey(bet);
+          const came = from.get(key);
+          return (
+            <g
+              key={key}
+              data-bet={key}
+              className={came ? "arrive" : undefined}
+              style={came ? slide(came, bet) : undefined}
+            >
+              <Chip {...betPosition(bet)} amount={bet.chips} />
+              {bet.asked !== undefined && <Lowered bet={bet} asked={bet.asked} />}
+            </g>
+          );
+        })}
+        {gone.map(({ bet, amount, to }, i) => (
+          <g
+            // biome-ignore lint/suspicious/noArrayIndexKey: a stake and its winnings share a spot.
+            key={`${betKey(bet)}-${i}`}
+            className={`leave ${to}`}
+            data-leaving={betKey(bet)}
+          >
+            <Chip {...betPosition(bet)} amount={amount} />
+          </g>
+        ))}
+        {results.map((s) => {
+          const { tone, text } = mark(s);
+          const { x, y } = betPosition(s.bet);
+          const width = text.length * 6 + 8;
+          return (
+            <g
+              key={betKey(s.bet)}
+              className={`mark ${tone}`}
+              data-mark={betKey(s.bet)}
+              transform={`translate(${x} ${y + 13})`}
+            >
+              <rect x={-width / 2} y={-7} width={width} height={14} rx={7} />
+              <text>{text}</text>
+            </g>
+          );
+        })}
+      </g>
     </svg>
   );
 }

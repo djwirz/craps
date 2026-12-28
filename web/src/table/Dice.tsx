@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { Face } from "../view";
 
 const PIPS: Record<Face, [number, number][]> = {
@@ -45,10 +46,27 @@ function Die({ face, x }: { face: Face; x: number }) {
   );
 }
 
-export function Dice({ faces }: { faces: [Face, Face] }) {
-  const [a, b] = faces;
+const anyFace = () => (1 + Math.floor(Math.random() * 6)) as Face;
+
+/** The pair of dice: still, or tumbling while a throw is in the air. */
+export function Dice({ faces, throwing = false }: { faces: [Face, Face]; throwing?: boolean }) {
+  const [tumbling, setTumbling] = useState<[Face, Face]>(faces);
+
+  // These faces are only for show. The dice that count come with the roll.
+  useEffect(() => {
+    if (!throwing) return;
+    const timer = setInterval(() => setTumbling([anyFace(), anyFace()]), 90);
+    return () => clearInterval(timer);
+  }, [throwing]);
+
+  const [a, b] = throwing ? tumbling : faces;
   return (
-    <svg className="dice" viewBox="0 0 88 40" role="img" aria-label={`Dice: ${a} and ${b}`}>
+    <svg
+      className={throwing ? "dice tumbling" : "dice"}
+      viewBox="0 0 88 40"
+      role="img"
+      aria-label={throwing ? "Dice in the air" : `Dice: ${a} and ${b}`}
+    >
       <Die face={a} x={0} />
       <Die face={b} x={48} />
     </svg>
