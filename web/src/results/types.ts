@@ -29,6 +29,8 @@ export interface RunResults {
   totalBet: number;
   /** The expected loss for that money. Passed in: the page knows no house edge. */
   expectedLoss: number;
+  /** Commission taken on buy and lay bets. */
+  commission: number;
   /** In roll order; empty if the run never needed any. */
   refills: Refill[];
   /** One entry for each time, in roll order. */

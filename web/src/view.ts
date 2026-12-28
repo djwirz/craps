@@ -5,6 +5,11 @@
 export const PLACE_NUMBERS = [4, 5, 6, 8, 9, 10] as const;
 export type PlaceNumber = (typeof PLACE_NUMBERS)[number];
 
+export const HARD_NUMBERS = [4, 6, 8, 10] as const;
+export type HardNumber = (typeof HARD_NUMBERS)[number];
+export const ONE_ROLL = ["any_seven", "any_craps", "two", "three", "eleven", "twelve"] as const;
+export type OneRoll = (typeof ONE_ROLL)[number];
+
 export type Bet = {
   chips: number;
   /** Set on a bet booked at the table maximum: what the strategy asked for (spec §4). */
@@ -13,7 +18,9 @@ export type Bet = {
   | { spot: "pass" | "dont_pass" | "field" }
   /** With no number, the bet is still travelling. */
   | { spot: "come" | "dont_come"; number?: PlaceNumber }
-  | { spot: "place"; number: PlaceNumber }
+  | { spot: "place" | "buy" | "lay"; number: PlaceNumber }
+  | { spot: "hardway"; number: HardNumber }
+  | { spot: OneRoll }
   /** Odds behind (or laid against) a line bet. */
   | { spot: "odds"; on: "pass" | "dont_pass" }
   | { spot: "odds"; on: "come" | "dont_come"; number: PlaceNumber }

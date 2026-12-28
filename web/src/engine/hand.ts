@@ -3,12 +3,17 @@
  * `spot_options`; this only picks which of a zone's bets the chip goes to.
  */
 import type { HandAction } from "../share/run";
+import type { OneRoll } from "../view";
 import { type BetId, type Kind, type State, spotOptions } from "./core";
 
 /** A place on the felt that can be tapped. */
 export type Zone =
   | { at: "pass" | "dont_pass" | "odds" | "come" | "dont_come" | "field" }
-  | { at: "place" | "come_number" | "dont_come_number"; number: number };
+  | { at: OneRoll }
+  | {
+      at: "place" | "buy" | "lay" | "hardway" | "come_number" | "dont_come_number";
+      number: number;
+    };
 
 /** The bets a zone stands for, the flat bet before its odds. */
 function betsAt(zone: Zone): BetId[] {
@@ -23,9 +28,18 @@ function betsAt(zone: Zone): BetId[] {
     case "come":
     case "dont_come":
     case "field":
+    case "any_seven":
+    case "any_craps":
+    case "two":
+    case "three":
+    case "eleven":
+    case "twelve":
       return [bet(zone.at)];
     case "place":
-      return [bet("place", zone.number)];
+    case "buy":
+    case "lay":
+    case "hardway":
+      return [bet(zone.at, zone.number)];
     case "come_number":
       return [bet("come_odds", zone.number)];
     case "dont_come_number":

@@ -15,6 +15,9 @@ export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
         </li>
         <li>Press Roll, or tap or flick the dice.</li>
         <li>
+          <strong>More bets</strong> on the felt holds Buy, Lay, the hardways and the one-roll bets.
+        </li>
+        <li>
           <strong>Play:</strong> you bet and roll. <strong>Coach:</strong> a strategy says what to
           bet and why, and you can accept it in one tap. <strong>Auto bet:</strong> the strategy
           bets and you roll. <strong>Full auto:</strong> it bets and the page rolls, with pause.
@@ -68,7 +71,7 @@ export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
 
       <h3>At this table</h3>
       <ul>
-        <li>Flat and Place bets: at least 5, at most 500.</li>
+        <li>Every bet but odds: at least 5, at most 500.</li>
         <li>
           Chips are whole numbers. A bet that would not pay in whole chips is refused; winnings are
           never rounded.
@@ -79,17 +82,22 @@ export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
         </li>
         <li>A winning Come or Don't come bet comes down, with its odds.</li>
         <li>A winning Place bet stays up and only the winnings are paid.</li>
+        <li>
+          A winning Buy or Lay bet stays up and is paid less commission. Taking it down returns no
+          commission.
+        </li>
+        <li>A winning hardway stays up. A winning one-roll bet comes down.</li>
         <li>A losing bet is collected. A pushed bet stays.</li>
         <li>Come odds can be added or changed on a come-out, though they are off.</li>
         <li>Pass and Come cannot be taken down or reduced once they have a number.</li>
         <li>Don't pass and Don't come can be taken down or reduced, but not added to.</li>
-        <li>Odds and Place bets can change between rolls.</li>
+        <li>Odds, Place, Buy, Lay, hardway and one-roll bets can change between rolls.</li>
         <li>The Field is settled on every roll. To bet it again, place it again.</li>
       </ul>
 
       <h3>Where casinos differ</h3>
       <p>
-        This table starts with the common published rule. The gear changes the first two; a change
+        This table starts with the common published rule. The gear changes the first four; a change
         takes effect on a new run.
       </p>
       <ul>
@@ -102,17 +110,23 @@ export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
           {rules.barred}.
         </li>
         <li>
+          <strong>Commission on Buy and Lay:</strong> some take it when the bet is made, many only
+          on a win. This table:{" "}
+          {rules.commission === "on_bet" ? "when the bet is made" : "on a win"}.
+        </li>
+        <li>
+          <strong>Hardways on a come-out:</strong> on in Las Vegas, off in Atlantic City. This
+          table: {rules.hardways_on_come_out ? "on" : "off"}.
+        </li>
+        <li>
           <strong>Odds:</strong> "3-4-5x" is what most casinos allow. Some allow more or less; this
           table offers 3-4-5x only.
         </li>
         <li>
-          <strong>On a come-out:</strong> Place bets and Come odds are off, and Don't come odds are
-          on. This is the usual way.
+          <strong>On a come-out:</strong> Place, Buy and Come odds are off, and Don't come odds and
+          Lay bets are on. This is the usual way.
         </li>
       </ul>
-      <p className="note">
-        Buy, lay, hardways and the one-roll propositions are not at this table yet.
-      </p>
     </div>
   );
 }

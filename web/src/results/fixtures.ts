@@ -10,6 +10,7 @@ export const fakeRun: RunResults = {
   ],
   totalBet: 14200,
   expectedLoss: 196,
+  commission: 0,
   refills: [{ roll: 46, chips: 1000 }],
   lowered: [{ roll: 23, bet: "Place 6", asked: 600, placed: 498 }],
 };

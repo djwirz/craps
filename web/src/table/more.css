@@ -1,0 +1,65 @@
+.more-bets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-3);
+}
+.more-bets h3 {
+  margin: 0 0 var(--pb-space-1);
+  font-size: var(--pb-font-size-md);
+}
+.more-bets p {
+  margin-top: var(--pb-space-1);
+  color: var(--pb-color-muted);
+  font-size: 12px;
+}
+.more-bets .spots {
+  display: grid;
+  gap: var(--pb-space-1);
+}
+.more-bets .six {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.more-bets .four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.more-bets .three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.more-bets button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 64px;
+  padding: var(--pb-space-1) 2px;
+  border: 1.2px solid var(--pb-color-cream);
+  border-radius: var(--pb-radius-sm);
+  background: var(--pb-color-felt);
+  color: var(--pb-color-cream);
+  font: 12px / 1.2 var(--pb-font-family-sans);
+  cursor: pointer;
+}
+.more-bets .on {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+}
+.more-bets .on svg {
+  width: 28px;
+  height: 28px;
+}
+.more-bets .on .chip text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.more-bets .said {
+  font-weight: 700;
+}
+.more-bets .said.win {
+  color: var(--pb-color-gold);
+}
+.more-said {
+  font-size: 12px;
+  line-height: 1.3;
+}

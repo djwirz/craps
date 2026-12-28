@@ -26,6 +26,8 @@ export interface Settlement {
   amount: number;
   paid: number;
   returned: number;
+  /** What the house takes from a winning buy or lay bet, so the bankroll gets less. */
+  commission: number;
 }
 export interface Roll {
   die1: number;
@@ -82,7 +84,7 @@ export const newTable = (settings: Partial<Settings>) =>
   read<{ state: State }>(wasm.new_table_json(JSON.stringify(settings))).state;
 
 export const apply = (state: State, action: Action) =>
-  read<{ state: State; settlements: Settlement[]; roll: Roll | null }>(
+  read<{ state: State; settlements: Settlement[]; roll: Roll | null; commission: number }>(
     wasm.apply_json(JSON.stringify(state), JSON.stringify(action)),
   );
 
@@ -90,6 +92,24 @@ export const spotOptions = (state: State, bet: BetId) =>
   read<{ options: Options }>(
     wasm.spot_options_json(JSON.stringify(state), PLAYER, JSON.stringify(bet)),
   ).options;
+
+const losses = new Map<string, number>();
+
+/**
+ * What `amount` on a spot is expected to lose each time it is decided, in chips. The core works it
+ * out afresh on every call, so answers are kept.
+ */
+export function expectedLoss(settings: Settings, bet: BetId, amount: number) {
+  const asked = [JSON.stringify(settings), JSON.stringify(bet)] as const;
+  const key = `${asked.join("")}${amount}`;
+  let loss = losses.get(key);
+  if (loss === undefined) {
+    const answer = wasm.expected_loss_json(...asked, amount);
+    loss = read<{ expected_loss_micro: number }>(answer).expected_loss_micro / 1_000_000;
+    losses.set(key, loss);
+  }
+  return loss;
+}
 
 export const startMemory = (strategy: Strategy) =>
   read<{ memory: Memory }>(wasm.start_json(JSON.stringify(strategy))).memory;

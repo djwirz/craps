@@ -51,6 +51,24 @@ describe("round trips", () => {
     expect(await decodeRun(`  ${await encodeRun(run)}\n`)).toEqual({ ok: true, run });
   });
 
+  test("a run from before buy, lay and the middle bets still opens", async () => {
+    const { commission, hardways_on_come_out, ...settings } = sampleRun.settings;
+    const old = { ...sampleRun, format: 2, core: "0.4.0", settings };
+    expect(await decodeRun(await pack(JSON.stringify(old)))).toEqual({
+      ok: true,
+      run: { ...sampleRun, core: "0.4.0" },
+    });
+  });
+
+  test("an old run cannot hold a new bet or a new setting", async () => {
+    const { commission, hardways_on_come_out, ...settings } = sampleRun.settings;
+    const action = { action: "set_bet", bet: "buy", number: 4, amount: 20 };
+    const old = { ...sampleRun, format: 2, settings, overrides: [{ roll: 1, actions: [action] }] };
+    expect(await refusal(await pack(JSON.stringify(old)))).toContain("bet is not one");
+    const both = { ...sampleRun, format: 2 };
+    expect(await refusal(await pack(JSON.stringify(both)))).toContain("field");
+  });
+
   test("the longest run fits a file but is judged for a link by its size", async () => {
     // Dice that do not compress well.
     let n = 7;
@@ -97,7 +115,9 @@ describe("damaged, edited or oversized input", () => {
   });
 
   test.each<[string, (run: Loose) => void]>([
-    ["newer version", (r) => (r.format = 3)],
+    ["newer version", (r) => (r.format = 4)],
+    ["run.settings.commission is missing", (r) => delete r.settings.commission],
+    ["run.settings.hardways_on_come_out is missing", (r) => delete r.settings.hardways_on_come_out],
     ["run has a field", (r) => (r.results = [1000])],
     ["run.seed is missing", (r) => delete r.seed],
     ["run.dice is not written", (r) => (r.dice = "37")],

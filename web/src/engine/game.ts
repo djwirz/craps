@@ -8,10 +8,12 @@ import type { RunResults } from "../results/types";
 import type { HandAction, Override, Run, Settings, Strategy } from "../share/run";
 import {
   apply,
+  type BetId,
   type Capped,
   CORE_VERSION,
   type Decision,
   decide,
+  expectedLoss,
   type Memory,
   newTable,
   observe,
@@ -24,7 +26,6 @@ import {
   startMemory,
   throwDice,
 } from "./core";
-import { expectedLoss } from "./edge";
 import { betName } from "./names";
 
 export interface Game {
@@ -42,6 +43,10 @@ export interface Game {
   bankroll: [number, ...number[]];
   totalBet: number;
   expectedLoss: number;
+  /** All the commission the house has taken, on placing and on wins. */
+  commission: number;
+  /** The commission the last hand bet cost, until the next throw or another action. */
+  charged: { bet: BetId; commission: number } | null;
   refills: RunResults["refills"];
   lowered: RunResults["lowered"];
 }
@@ -86,6 +91,8 @@ export function newGame({
     bankroll: [chipsHeld(state)],
     totalBet: 0,
     expectedLoss: 0,
+    commission: 0,
+    charged: null,
     refills: [],
     lowered: [],
   };
@@ -115,7 +122,7 @@ const setBet = (state: State, a: HandAction & { action: "set_bet" }) =>
     bet: { kind: a.bet, number: a.number },
     amount: a.amount,
     roll_number: state.roll_number,
-  }).state;
+  });
 
 /**
  * Applies one action. A refused one throws `Refused` and changes nothing. So does the strategy when
@@ -127,9 +134,16 @@ export function act(game: Game, action: HandAction): Game {
   if (done.length >= MAX_ACTIONS) throw new Refused("That is a lot of changes. Roll first.");
 
   if (action.action === "set_bet") {
-    const state = setBet(game.state, action);
+    const { state, commission } = setBet(game.state, action);
     if (JSON.stringify(state) === JSON.stringify(game.state)) return game;
-    return { ...game, state, log: logged(game, [...done, action]) };
+    const bet = { kind: action.bet, number: action.number };
+    return {
+      ...game,
+      state,
+      log: logged(game, [...done, action]),
+      commission: game.commission + commission,
+      charged: commission ? { bet, commission } : null,
+    };
   }
 
   if (action.action === "refill") {
@@ -140,6 +154,7 @@ export function act(game: Game, action: HandAction): Game {
     return {
       ...game,
       state,
+      charged: null,
       log: logged(game, [...done, action]),
       refills: [...game.refills.filter((r) => r.roll !== roll), { roll, chips: before + chips }],
     };
@@ -149,8 +164,12 @@ export function act(game: Game, action: HandAction): Game {
   if (!decision) throw new Refused("There is no strategy to bet for you.");
   if (decision.stop) throw new Refused(decision.stop.reason);
   if (decision.short) throw new Refused("The bankroll does not cover the strategy's bets.");
-  let state = game.state;
-  for (const step of decision.actions) state = apply(state, step.action).state;
+  let { state, commission } = game;
+  for (const step of decision.actions) {
+    const result = apply(state, step.action);
+    state = result.state;
+    commission += result.commission;
+  }
   const lowered = decision.capped
     .map((c) => ({ roll, bet: betName(c.bet), asked: c.asked, placed: c.amount }))
     .filter((c) => !game.lowered.some((l) => l.roll === roll && l.bet === c.bet));
@@ -161,6 +180,8 @@ export function act(game: Game, action: HandAction): Game {
   return {
     ...game,
     state,
+    commission,
+    charged: null,
     capped: decision.capped,
     lowered: [...game.lowered, ...lowered],
     log: logged(game, [...done, action]),
@@ -194,6 +215,8 @@ export function throwRoll(game: Game, faces?: [number, number]): Game {
     bankroll: [...game.bankroll, chipsHeld(result.state)],
     totalBet,
     expectedLoss: loss,
+    commission: game.commission + result.commission,
+    charged: null,
   };
 }
 
@@ -243,6 +266,7 @@ export function results(game: Game): RunResults {
     bankroll: game.bankroll,
     totalBet: game.totalBet,
     expectedLoss: game.expectedLoss,
+    commission: game.commission,
     // Chips added since the last throw are not on the chart yet.
     refills: game.refills.filter((r) => r.roll <= game.rolls.length),
     lowered: game.lowered,
@@ -251,7 +275,7 @@ export function results(game: Game): RunResults {
 
 export function toRun(game: Game): Run {
   return {
-    format: 2,
+    format: 3,
     rules_version: rulesVersion(),
     core: CORE_VERSION,
     settings: game.state.settings,

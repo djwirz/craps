@@ -7,9 +7,9 @@ const files = import.meta.glob<Strategy>("../../../strategies/arnold.json", {
 });
 
 export const sampleRun: Run = {
-  format: 2,
+  format: 3,
   rules_version: 1,
-  core: "0.3.0",
+  core: "0.5.0",
   settings: {
     min_bet: 5,
     max_bet: 500,
@@ -21,6 +21,8 @@ export const sampleRun: Run = {
     place_on_come_out: false,
     come_odds_on_come_out: false,
     dont_come_odds_on_come_out: true,
+    commission: "on_bet",
+    hardways_on_come_out: true,
   },
   strategy: Object.values(files)[0] ?? null,
   seed: "sample",

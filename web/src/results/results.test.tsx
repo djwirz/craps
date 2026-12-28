@@ -68,7 +68,7 @@ describe("the chart's scale", () => {
 const text = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
 describe("the results sheet", () => {
-  const run = { totalBet: 1234, expectedLoss: 17.4, refills: [], lowered: [] };
+  const run = { totalBet: 1234, expectedLoss: 17.4, commission: 0, refills: [], lowered: [] };
   const shown = text(
     renderToStaticMarkup(<ResultsBody run={{ ...run, bankroll: [500, 650, 420, 480] }} />),
   );
@@ -118,7 +118,14 @@ describe("the results sheet", () => {
   it("draws a run with no rolls", () => {
     const html = renderToStaticMarkup(
       <ResultsBody
-        run={{ bankroll: [1000], totalBet: 0, expectedLoss: 0, refills: [], lowered: [] }}
+        run={{
+          bankroll: [1000],
+          totalBet: 0,
+          expectedLoss: 0,
+          commission: 0,
+          refills: [],
+          lowered: [],
+        }}
       />,
     );
     expect(html).not.toContain("NaN");

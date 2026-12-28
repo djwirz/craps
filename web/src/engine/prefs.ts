@@ -31,6 +31,8 @@ export interface Prefs extends Lines {
   stopRolls: number;
   field_pays: Settings["field_pays"];
   barred: Settings["barred"];
+  commission: Settings["commission"];
+  hardways_on_come_out: boolean;
 }
 
 export const DEFAULTS: Prefs = {
@@ -40,9 +42,25 @@ export const DEFAULTS: Prefs = {
   below: null,
   field_pays: "las_vegas",
   barred: 12,
+  commission: "on_bet",
+  hardways_on_come_out: true,
 };
 
-export const tableSettings = ({ field_pays, barred }: Prefs) => ({ field_pays, barred });
+export const tableSettings = ({ field_pays, barred, commission, hardways_on_come_out }: Prefs) => ({
+  field_pays,
+  barred,
+  commission,
+  hardways_on_come_out,
+});
+
+type TableSettings = ReturnType<typeof tableSettings>;
+
+/** Whether two tables differ in any rule a person can change. */
+export const rulesDiffer = (a: TableSettings, b: TableSettings) =>
+  a.field_pays !== b.field_pays ||
+  a.barred !== b.barred ||
+  a.commission !== b.commission ||
+  a.hardways_on_come_out !== b.hardways_on_come_out;
 
 export const MAX_LINE = 1_000_000_000;
 export const asLine = (value: unknown) =>
@@ -69,6 +87,12 @@ export function readPrefs(box: Box): Prefs {
     below: asLine(saved.below),
     field_pays: pick(saved.field_pays, ["las_vegas", "pennsylvania"], DEFAULTS.field_pays),
     barred: pick(saved.barred, [2, 12], DEFAULTS.barred),
+    commission: pick(saved.commission, ["on_bet", "on_win"], DEFAULTS.commission),
+    hardways_on_come_out: pick(
+      saved.hardways_on_come_out,
+      [true, false],
+      DEFAULTS.hardways_on_come_out,
+    ),
   };
 }
 

@@ -11,8 +11,8 @@ export type Call = "point_set" | "point_made" | "seven_out";
 export type Settlement = {
   /** The bet as it stood when the dice were thrown. */
   bet: Bet;
-} & (
-  | { outcome: "win"; paid: number }
+} /** `commission` is what the house takes from a winning buy or lay bet. */ & (
+  | { outcome: "win"; paid: number; commission?: number }
   /** `returned` is a stake given back with nothing won or lost. */
   | { outcome: "lose" | "push" | "returned" }
   /** A travelling Come or Don't come bet going to its number. */
@@ -31,6 +31,8 @@ export interface Table {
   view: TableView;
   /** The throw that led here; null before the first. */
   roll: Roll | null;
+  /** Commission just paid on placing a bet. */
+  charged?: { name: string; commission: number } | null;
 }
 
 export type Tone = "win" | "lose" | "plain";
@@ -51,8 +53,23 @@ export function mark(s: Settlement): { tone: Tone; text: string } {
   }
 }
 
+/** Several settlements as one figure: winnings, less commission, less what was lost. */
+export function net(settlements: Settlement[]): { tone: Tone; text: string } {
+  let total = 0;
+  for (const s of settlements) {
+    if (s.outcome === "win") total += s.paid - (s.commission ?? 0);
+    if (s.outcome === "lose") total -= s.bet.chips;
+  }
+  if (total > 0) return { tone: "win", text: `+${total}` };
+  if (total < 0) return { tone: "lose", text: `−${-total}` };
+  return { tone: "plain", text: "even" };
+}
+
 /** The line under the felt. */
-export function news({ view, roll }: Table): string {
+export function news({ view, roll, charged }: Table): string {
+  if (charged) {
+    return `Commission ${charged.commission} paid to the house on ${charged.name}.`;
+  }
   if (!roll) return "Tap Roll, or flick the dice up.";
   const total = view.dice[0] + view.dice[1];
   const calls: Record<Call, string> = {
@@ -62,11 +79,21 @@ export function news({ view, roll }: Table): string {
   };
   let won = 0;
   let lost = 0;
+  let fees = 0;
   for (const s of roll.settlements) {
-    if (s.outcome === "win") won += s.paid;
+    if (s.outcome === "win") {
+      won += s.paid;
+      fees += s.commission ?? 0;
+    }
     if (s.outcome === "lose") lost += s.bet.chips;
   }
-  const money = [won ? `won ${won}` : "", lost ? `lost ${lost}` : ""].filter(Boolean).join(", ");
+  const money = [
+    won ? `won ${won}` : "",
+    fees ? `paid ${fees} commission` : "",
+    lost ? `lost ${lost}` : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
   const head = roll.call ? `Rolled ${total}: ${calls[roll.call]}.` : `Rolled ${total}.`;
   return `${head} ${money ? `You ${money}.` : "Nothing won or lost."}`;
 }

@@ -3,9 +3,9 @@
 A phone-first game of regular craps with strategy coaching and auto play: play money, no server yet, no accounts. A sibling of crapless, meant to end up working the same way. Refer to the person who owns it as "the owner", with they/them.
 
 ## Status
-Slices 1 to 4 (spec §9) are built: the page plays, by hand and by the five strategies in `strategies/`, on the `craps-core` package pinned to a `rules-core` release. Results, saves and links replay real runs (ADR 0006, 0009, 0010). Many runs and comparing play in a worker (`web/src/many/`, timings in `docs/performance.md`).
+Slices 1 to 5 (spec §9) are built: the page plays, by hand and by the five strategies in `strategies/`, on the `craps-core` package pinned to a `rules-core` release. Results, saves and links replay real runs (ADR 0006, 0009, 0010, 0012). Many runs and comparing play in a worker (`web/src/many/`, timings in `docs/performance.md`). Buy, lay, the hardways and the one-roll bets are in the More bets sheet (`web/src/table/MoreBets.tsx`); the strategy format has no words for them.
 
-**Next:** slice 5: the rest of the table. Its rules start in `rules-core`.
+**Next:** nothing is scheduled. A felt like one end of a real table is research only (spec §9).
 
 **Checks:** in `web/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e` (the page fits a phone without scrolling; first `npx playwright install chromium`). CI also runs gitleaks.
 
