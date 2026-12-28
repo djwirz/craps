@@ -70,7 +70,15 @@ Sources: [Wizard of Odds, craps](https://wizardofodds.com/games/craps/basics/) a
 
 Where houses differ, it is a setting a person can change, and the page says so next to the bet. Field has two named choices, Las Vegas (default) and Pennsylvania. Commission is "when the bet is made" (default) or "on a win".
 
-**Amounts.** Chips are whole numbers. A bet that would not pay in whole chips is refused; winnings are never rounded. A strategy asks for an amount and the engine's step rounds it: flat and Place bets up to the next allowed amount (a 5-unit Place 6 becomes 6), odds down to the largest allowed amount under the limit.
+**Amounts.** Chips are whole numbers. A bet that would not pay in whole chips is refused; winnings are never rounded. A strategy asks for an amount and the engine's step rounds it: flat and Place bets up to the next allowed amount (a 5-unit Place 6 becomes 6), odds down to the largest allowed amount under the limit. A flat or Place amount over the table maximum is bet at the largest allowed amount under it (498 for a Place 6 at 500), as a real table would book only the maximum. The page says so on that bet and on the run's results, with what the strategy asked for.
+
+**After a decision.** As at a casino table:
+- A winning **Pass** or **Don't pass** bet stays on the line for the next come-out; the winnings, and any odds with their winnings, go to the bankroll.
+- A winning **Come** or **Don't come** bet comes down: stake, winnings and odds go back to the bankroll.
+- A winning **Place** bet stays up and only the winnings are paid.
+- A losing bet is collected. A pushed bet stays.
+
+**Come odds on a come-out** can be added, changed or taken down then, though they are off. Casinos generally have them off unless the player calls them working ([ReadyBetGo](https://www.readybetgo.com/craps/strategy/craps-working-bets-631.html), [The Art of Craps](https://www.artofcraps.com/craps-bets/the-come-bet/)); v1 has no switch to call them on.
 
 **Removing bets.** Pass and Come cannot be removed or reduced once they have a number. Don't pass and Don't come can be taken down or reduced, but not added to. Odds and Place bets can change between rolls.
 
@@ -89,7 +97,7 @@ Where houses differ, it is a setting a person can change, and the page says so n
 
 | Failure | What happens |
 |---|---|
-| A strategy wants more than the bankroll holds | The run stops and says which bet could not be made and why. |
+| A strategy wants more than the bankroll holds | Not an error: some runs run short. None of that roll's changes are made, and the run pauses, saying which bet did not fit and what was needed. You can add chips (the free refill) and carry on, or end the run; you can also take over by hand. Results show chips added and count them against the outcome. In many-run batches the run ends there and counts as having run short. |
 | A strategy asks for a bet that is not allowed now | The engine refuses it; the run stops and reports it. A shipped strategy that does this is a bug. |
 | A saved run is opened with different rules | The page says the rules version differs and does not present the replay as the same run. |
 | A share link is damaged or edited | It is refused with a reason; nothing is half-loaded. A link proves nothing: anyone can write one. |
