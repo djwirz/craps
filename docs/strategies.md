@@ -79,7 +79,7 @@ Source: [Wizard of Odds](https://wizardofodds.com/gambling/three-point-molly/).
 Come odds are off on a come-out (table setting). Ours, where the source is silent: "covered" counts different numbers, and a Come bet gets its odds as soon as it has a number, on a come-out too, where they are off.
 
 ### Iron Cross
-Sources: [Casino.org](https://www.casino.org/blog/iron-cross-craps/) for this version; the [strategy list](https://marconius.com/craps/allStrats.html) has another, which adds a Pass bet with odds and takes the Field down after four hits. We use the plain one, which is the more common description; the page says both exist.
+Sources: [Gaming and Destinations](https://gaminganddestinations.com/craps-tip-the-iron-cross/) for this version, a casino-travel magazine's article arguing against it; the [strategy list](https://marconius.com/craps/allStrats.html) has another, which adds a Pass bet with odds and takes the Field down after four hits. We use the plain one (Field with Place 5, 6 and 8, no Pass bet); the page says both exist. Ours, where the first source is silent: bets go up only while there is a point, and the Field stays up however often it hits.
 1. Point on: 1 unit Field, 2 units Place 5, 2 units Place 6 and 8 (rounded up to 6s).
 2. After each roll the Field is placed again while the point is on.
 3. Come-out: nothing new; Place bets are off.
@@ -130,4 +130,5 @@ This says how much each puts at risk, not how well it does.
 
 ## Not checked
 - The Arnold and The 111 rest on one source each.
-- The Three Point Molly and Casino.org Iron Cross pages were read on 2026-12-28 and not re-read while drafting this.
+- The Iron Cross article was read on 2026-12-28, when it replaced a casino-affiliate page. Amounts and timing are not from it.
+- The Wizard of Odds pages (Three Point Molly, 5-Count) are on a site that carries casino affiliate offers. They are not linked from the page; whether to keep citing them is open (ADR 0013).

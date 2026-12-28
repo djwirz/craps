@@ -127,6 +127,29 @@ export function HowToPlay({ rules = DEFAULT_RULES }: { rules?: TableRules }) {
           Lay bets are on. This is the usual way.
         </li>
       </ul>
+
+      <h3>Privacy</h3>
+      <ul>
+        <li>No accounts, no sign-up, no ads, no analytics and no cookies.</li>
+        <li>
+          The game runs on your device. The page loads its own files from where it is hosted and
+          sends your rolls, bets and runs nowhere.
+        </li>
+        <li>
+          Kept in this browser: your settings, once you change one, and the runs you press Save on.
+          Delete a saved run under Runs; clearing this site's data removes both. Other pages on the
+          same web address (djwirz.github.io) share that storage.
+        </li>
+        <li>
+          A run's link or file holds the whole run: table settings, every roll, what you did and the
+          strategy. It holds no name. Whoever you give it to can read it, and so can an app you
+          paste it into. The run is after the # in a link, a part browsers do not send to the site.
+        </li>
+        <li>
+          The site is hosted by GitHub Pages. GitHub logs visitors' IP addresses for security, under
+          its own privacy statement.
+        </li>
+      </ul>
     </div>
   );
 }

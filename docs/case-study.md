@@ -73,5 +73,5 @@ Gathered from the pull requests, the history and the hand-over notes.
 - The odds limit is not a setting, and Many runs ignores the bankroll stop lines. Both need a change in the core first.
 - Strategies cannot name buy, lay, the hardways or the one-roll bets, and there is no editor for strategies.
 - The Arnold and The 111 each rest on a single source.
-- Before sharing widely, ADR 0003 asks for a privacy note, a decision on an age notice and a fresh look at the law. None of these is in the repo.
+- Before sharing widely, ADR 0003 asks for a privacy note, a decision on an age notice and a fresh look at the law. The [note](privacy.md) and the [law check](law-check.md) are written; the age notice is still to be decided.
 - A felt shaped like one end of a real table is research only, and shared tables come after v1.
