@@ -47,6 +47,8 @@ test("buying shows the commission, and the felt shows what is in the sheet", asy
   await bet(page, "hardway-8").click();
   await sheet(page).getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
+  // The dialog hides before the app takes its contents, a second bankroll, out of the page.
+  await expect(page.locator(".more-bets")).toHaveCount(0);
 
   await expect(page.locator('[data-bet="more"]')).toHaveText("50");
   await expect(bankroll(page)).toHaveText("949");
