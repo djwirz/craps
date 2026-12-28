@@ -1,15 +1,18 @@
-# craps-lab: instructions for Claude
+# craps: instructions for Claude
 
-A phone-first strategy lab for regular craps: play money, no server, no accounts. "craps-lab" is a working name. Refer to the person who owns it as "the owner", with they/them.
+A phone-first game of regular craps with strategy coaching and auto play: play money, no server yet, no accounts. A sibling of crapless, meant to end up working the same way. Refer to the person who owns it as "the owner", with they/them.
 
 ## Status
-Spec, strategies and draft ADRs only. Nothing is built. The ADRs are `Proposed` until the owner accepts them, and `docs/spec.md` §11 lists decisions that are the owner's. Don't settle one in code.
+Spec, strategies and draft ADRs only. Nothing is built. The ADRs are `Proposed` until the owner accepts them. The first open questions were answered on 2026-12-28.
 
-**Next:** the owner's answers to §11, then slice 1 (spec §9).
+**Next:** slice 1 (spec §9), starting with `rules-core`.
 
 **Checks:** none yet. Slice 1 adds them and lists them here.
 
 ## How we work
+- **Fun first.** It also goes in the portfolio, so tests, CI, ADRs and an honest case study matter. Don't add a tool or feature only to show a skill.
+- Where casinos differ, follow the common published rule, say so in the page, and record it (ADR 0007). Where a strategy's source is silent, label our choice.
+- Public repo, MIT licence, GitHub Pages.
 - Spec first, then one thin slice per change (spec §9). Start each slice in plan mode.
 - Once the repo has a remote: pull requests only, never push to `main`. Creating that remote is the owner's step.
 - Every decision that would be expensive to reverse gets an ADR in `docs/adr/` (format: ADR 0001). Don't decide quietly in code.
@@ -29,7 +32,7 @@ Spec, strategies and draft ADRs only. Nothing is built. The ADRs are `Proposed` 
 - Numbers in docs: honest estimates in words, never false precision.
 
 ## Invariants (spec §5): never break these
-1. **Chips add up:** every chip is in the bankroll or on the table; the total changes only by what the house pays or collects on a roll.
+1. **Chips add up:** every chip is in the bankroll or on the table; the total changes only by what the house pays or collects, on a roll or as commission.
 2. **Settled once:** each roll settles each bet at most once.
 3. **Right pay:** every bet pays what the rules table and the table settings say.
 4. **Same dice, same result:** the same dice, settings, strategy and hand actions give the same run.

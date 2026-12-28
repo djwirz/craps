@@ -20,7 +20,7 @@ decide(strategy, situation, memory)  -> { actions: [{action, why}], stop? }
 
 - **Situation:** only what a player can see: point, bankroll, own bets, table settings. Each Come and Don't come bet carries its **number, or none while it is still travelling**. That is how a strategy knows a Don't come has reached a number.
 - **Conditions:** come-out or point; bets by kind, with or without a number, and how many; how many numbers are covered; a counter; what the last roll did (won, lost, seven-out).
-- **Spots:** `pass`, `come` and `dont_come` (the waiting bet), `odds` on a numbered bet ("each" is allowed), `place` on a number, `field`.
+- **Spots:** `pass`, `dont_pass`, `come` and `dont_come` (the waiting bet), `odds` on a numbered bet ("each" is allowed), `place` on a number, `field`.
 - **Amounts:** `units` (times the table minimum), `chips` (fixed, times the strategy's scale) or `full` (odds at the limit). Rounding is in spec §4.
 - A spot no matching rule mentions is left alone. Wanting 0 takes a bet down.
 - No loops and no scripting. A system the format cannot say gets a new word in the core.
@@ -56,7 +56,7 @@ Source: [Wizard of Odds](https://wizardofodds.com/gambling/three-point-molly/).
 Come odds are off on a come-out (table setting).
 
 ### Iron Cross
-Sources: [Casino.org](https://www.casino.org/blog/iron-cross-craps/) for this version; the [strategy list](https://marconius.com/craps/allStrats.html) has another (spec §11, 5).
+Sources: [Casino.org](https://www.casino.org/blog/iron-cross-craps/) for this version; the [strategy list](https://marconius.com/craps/allStrats.html) has another, which adds a Pass bet with odds and takes the Field down after four hits. We use the plain one, which is the more common description; the page says both exist.
 1. Point on: 1 unit Field, 2 units Place 5, 2 units Place 6 and 8 (rounded up to 6s).
 2. After each roll the Field is placed again while the point is on.
 3. Come-out: nothing new; Place bets are off.
@@ -73,18 +73,21 @@ A **hit** is a 5, 6, 8 or 9 rolled while there is a point.
 | 0 | 25 each | 30 each |
 | 1 | 25 each | 48 each |
 | 2 | 40 each | 48 each |
-| 3 or more | 25 each | 30 each |
+| 3 or 4 | 25 each | 30 each |
+| 5 or more | 25 each | 30 each |
 
-The first hit wins 35, and with 1 more it presses 6 and 8, for 111 of your own money in all. Ours, where the source is silent: 4 and 10 are not hits; making the point does not reset the count, a seven-out does; after the fourth hit, hold and collect.
+From the fifth hit, also Place 4 and 10 for 15 each.
+
+The first hit wins 35, and with 1 more it presses 6 and 8, for 111 of your own money in all. Ours, where the source is silent: 4 and 10 are not hits; making the point does not reset the count, a seven-out does; after the fifth, hold and collect. The source says to use any collect-and-press system after the fourth hit and suggests the spread to 4 and 10; we take the suggestion and no presses.
 
 ### 5-Count
 Sources: [DiceSetter](https://dicesetter.com/strategy-8-the-5-count/), [Wizard of Odds Q&A 228](https://wizardofodds.com/ask-the-wizard/228/). It decides **when** to bet, not what.
 1. Count 0: bet nothing. The shooter's first 4, 5, 6, 8, 9 or 10 makes it 1.
 2. Any roll makes 2, then 3, then 4.
 3. From 4, only a 4, 5, 6, 8, 9 or 10 makes 5. Other totals leave it at 4.
-4. At 5, bet until the seven-out, which sets the count back to 0.
+4. At 5, keep 1 unit Come waiting until three numbers are covered, with full odds on each, until the seven-out, which sets the count back to 0.
 
-Ours, where the sources are silent: making the point does not reset it; once at 5, Place 6 and 8 for 1 unit each (spec §11, 6).
+Ours, where the sources are silent: making the point does not reset it. **The method does not say what to bet.** Come bets with odds and Place bets are both common; we use Come with odds, the cheaper of the two, and stop at three numbers as Three Point Molly does. The page says this is our choice.
 
 It bets less often, so it loses less in chips on average. The edge on what is bet is the same.
 
