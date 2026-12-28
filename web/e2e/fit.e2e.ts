@@ -9,7 +9,7 @@ for (const [width, height] of [
 ] as const) {
   test(`fits ${width}x${height} without scrolling`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    await page.goto("./");
     await expect(page.locator("pb-choice")).toHaveCount(4);
 
     const overflow = await page.evaluate(() => ({

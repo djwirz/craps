@@ -3,6 +3,6 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
-  // Relative asset paths, so one build works under /craps/ on Pages and at the root locally.
-  base: "./",
+  // Where Pages serves it: https://djwirz.github.io/craps/. Dev and preview use the same path.
+  base: "/craps/",
 });
