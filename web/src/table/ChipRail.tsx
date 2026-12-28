@@ -1,19 +1,45 @@
 import { Chip } from "./Chip";
 
-/** The chips to bet with, and what is left in the bankroll. */
-export function ChipRail({ values, bankroll }: { values: number[]; bankroll: number }) {
+export type Picked = number | "down";
+
+/** The chips to bet with, a way to take bets down, and what is left in the bankroll. */
+export function ChipRail({
+  values,
+  picked,
+  onPick,
+  bankroll,
+}: {
+  values: number[];
+  picked: Picked;
+  onPick: (picked: Picked) => void;
+  bankroll: number;
+}) {
   return (
     <div className="rail">
-      <svg
-        className="chips"
-        viewBox={`0 0 ${values.length * 44} 44`}
-        role="img"
-        aria-label={`Chips: ${values.join(", ")}`}
-      >
-        {values.map((value, i) => (
-          <Chip key={value} x={22 + i * 44} y={22} r={20} amount={value} />
+      <fieldset className="chips">
+        <legend className="hidden">Chip to bet with</legend>
+        {values.map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-label={`${value} chip`}
+            aria-pressed={picked === value}
+            onClick={() => onPick(value)}
+          >
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <Chip x={22} y={22} r={20} amount={value} />
+            </svg>
+          </button>
         ))}
-      </svg>
+        <button
+          type="button"
+          className="down"
+          aria-pressed={picked === "down"}
+          onClick={() => onPick(picked === "down" ? (values[1] ?? 5) : "down")}
+        >
+          Take down
+        </button>
+      </fieldset>
       <p className="bankroll">
         <span>Bankroll</span> <strong>{bankroll}</strong>
       </p>

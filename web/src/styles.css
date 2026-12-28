@@ -37,7 +37,6 @@ p {
   clip-path: inset(50%);
 }
 
-.preview,
 .statement {
   color: var(--pb-color-muted);
   font-size: 11px;
@@ -164,7 +163,37 @@ p {
   gap: var(--pb-space-3);
 }
 .chips {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.chips button {
+  width: 44px;
   height: 44px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.chips button[aria-pressed="true"] {
+  border-color: var(--pb-color-gold);
+}
+.chips .down {
+  width: auto;
+  padding: 0 var(--pb-space-2);
+  border: 2px solid var(--pb-color-muted);
+  border-radius: var(--pb-radius-md);
+  font: 700 12px / 1.1 var(--pb-font-family-sans);
+  max-width: 60px;
+}
+.chips .down[aria-pressed="true"] {
+  border-color: var(--pb-color-gold);
+  color: var(--pb-color-gold);
 }
 .bankroll {
   font-size: var(--pb-font-size-md);
@@ -185,4 +214,88 @@ p {
   flex: 1;
   max-width: 200px;
   --pb-button-min-height: 48px;
+}
+
+.tap {
+  fill: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tap:active {
+  fill: rgb(255 255 255 / 0.12);
+}
+.tap:focus-visible {
+  outline: 2px solid var(--pb-color-gold);
+}
+.ghost {
+  opacity: 0.55;
+}
+.ghost .chip .disc {
+  stroke: var(--pb-color-gold);
+  stroke-width: 2.5;
+}
+
+/* Two lines of text at most, and always this tall. */
+.strip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--pb-space-1);
+  height: 44px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.strip p {
+  display: -webkit-box;
+  flex: 1;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.strip button {
+  flex: none;
+  min-width: 44px;
+  height: 34px;
+  padding: 0 var(--pb-space-2);
+  border: 1px solid var(--pb-color-muted);
+  border-radius: var(--pb-radius-sm);
+  background: none;
+  color: inherit;
+  font: 700 12px var(--pb-font-family-sans);
+  cursor: pointer;
+}
+.why {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.why li {
+  display: flex;
+  flex-direction: column;
+}
+.why .cut {
+  color: var(--pb-color-warn);
+}
+.fault {
+  flex: none;
+  height: 44px;
+  font-size: 11px;
+}
+
+/* A phone with the browser's bars showing: the felt needs the room more than the gaps do. */
+@media (max-height: 600px) {
+  main {
+    gap: var(--pb-space-1);
+  }
+  .strip {
+    height: 34px;
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .strip button {
+    height: 32px;
+  }
 }

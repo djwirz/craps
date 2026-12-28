@@ -6,7 +6,7 @@ import type { Bet, PlaceNumber, TableView } from "../view";
 import { betKey } from "./layout";
 
 /** What the throw meant for the table. */
-export type Call = "point_set" | "point_made" | "seven_out" | "natural" | "craps";
+export type Call = "point_set" | "point_made" | "seven_out";
 
 export type Settlement = {
   /** The bet as it stood when the dice were thrown. */
@@ -59,8 +59,6 @@ export function news({ view, roll }: Table): string {
     point_set: `the point is ${view.point}`,
     point_made: "point made",
     seven_out: "seven out",
-    natural: "a natural",
-    craps: "craps",
   };
   let won = 0;
   let lost = 0;

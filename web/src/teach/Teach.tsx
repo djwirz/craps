@@ -1,36 +1,45 @@
 /** The row that opens How to play and the strategy picker, and their two sheets. */
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { HowToPlay } from "./HowToPlay";
 import { StrategyPicker } from "./StrategyPicker";
 import { STRATEGIES } from "./strategies";
 import "@djwirzz/components/sheet";
 import "./teach.css";
 
+export type TeachSheet = "help" | "strategy" | null;
+
 /** `children` are further buttons for the row, with their sheets. */
-export function Teach({ children }: { children?: ReactNode }) {
-  const [open, setOpen] = useState<"help" | "strategy" | null>(null);
-  const [chosen, setChosen] = useState<string | null>(null);
+export function Teach({
+  open,
+  onOpen,
+  chosen,
+  onChoose,
+  restarts,
+  children,
+}: {
+  open: TeachSheet;
+  onOpen: (open: TeachSheet) => void;
+  chosen: string | null;
+  onChoose: (id: string) => void;
+  /** Choosing another strategy would start a new run. */
+  restarts: boolean;
+  children?: ReactNode;
+}) {
   const name = STRATEGIES.find((strategy) => strategy.id === chosen)?.name;
 
   return (
     <div className="teach-bar">
-      <pb-button variant="quiet" onClick={() => setOpen("help")}>
+      <pb-button variant="quiet" onClick={() => onOpen("help")}>
         How to play
       </pb-button>
-      <pb-button variant="quiet" onClick={() => setOpen("strategy")}>
-        {name ? `Strategy: ${name}` : "Strategies"}
+      <pb-button variant="quiet" onClick={() => onOpen("strategy")}>
+        {name ?? "Strategies"}
       </pb-button>
-      <pb-sheet label="How to play" open={open === "help"} onpb-close={() => setOpen(null)}>
+      <pb-sheet label="How to play" open={open === "help"} onpb-close={() => onOpen(null)}>
         <HowToPlay />
       </pb-sheet>
-      <pb-sheet label="Strategies" open={open === "strategy"} onpb-close={() => setOpen(null)}>
-        <StrategyPicker
-          chosen={chosen}
-          onChoose={(id) => {
-            setChosen(id);
-            setOpen(null);
-          }}
-        />
+      <pb-sheet label="Strategies" open={open === "strategy"} onpb-close={() => onOpen(null)}>
+        <StrategyPicker chosen={chosen} onChoose={onChoose} restarts={restarts} />
       </pb-sheet>
       {children}
     </div>

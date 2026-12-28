@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { sample } from "../fake";
 import { PLACE_NUMBERS } from "../view";
 import { Felt } from "./Felt";
+import { sample } from "./fixtures";
 import { betKey, betPosition, HEIGHT, WIDTH } from "./layout";
 
 const html = renderToStaticMarkup(<Felt view={sample} />);

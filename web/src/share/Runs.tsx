@@ -5,13 +5,15 @@
  */
 import "@djwirzz/components/sheet";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fakeRun } from "../results/fake";
+import { Refused } from "../engine/core";
+import { type Game, replay, results, toRun } from "../engine/game";
+import { ResultsBody } from "../results/ResultsBody";
+import "../results/results.css";
 import { decodeRun, encodeRun, linkFor, MAX_TOKEN } from "./codec";
-import { core, rulesNote } from "./core";
+import { rulesNote } from "./core";
 import { download, shareFile } from "./files";
 import { picturePng, STATEMENT } from "./picture";
 import { type Run, rolls } from "./run";
-import { isSample, sampleRun } from "./sample";
 import { type Box, clearRuns, deleteRun, type Listed, listRuns, saveRun } from "./store";
 import "./share.css";
 
@@ -19,9 +21,20 @@ const box: Box = () => window.localStorage;
 
 const titleOf = (run: Run) => run.strategy?.name ?? "Played by hand";
 
-type Opened = { run: Run; token: string } | { reason: string };
+/** `game` is the replay; a run made under other rules has none. */
+type Opened = { run: Run; token: string; game: Game | null } | { reason: string };
 
-function RunCard({ run, token, onSaved }: { run: Run; token: string; onSaved: () => void }) {
+function RunCard({
+  run,
+  token,
+  game,
+  onSaved,
+}: {
+  run: Run;
+  token: string;
+  game: Game | null;
+  onSaved: () => void;
+}) {
   const [said, setSaid] = useState("");
   const link = linkFor(token, `${location.origin}${location.pathname}`);
   const note = rulesNote(run);
@@ -29,13 +42,11 @@ function RunCard({ run, token, onSaved }: { run: Run; token: string; onSaved: ()
 
   return (
     <div className="run-card">
-      {isSample(run) && <p className="sample">Sample run, made up. No game played it.</p>}
       <p>
         <strong>{titleOf(run)}</strong>: {rolls(run)} rolls, starting with {starting_bankroll},
         table {min_bet} to {max_bet}.
       </p>
       {note && <p className="warn">{note}</p>}
-      {!core && <p className="note">Replaying is not built yet, so there are no results here.</p>}
       <div className="run-actions">
         <pb-button
           variant="secondary"
@@ -67,6 +78,19 @@ function RunCard({ run, token, onSaved }: { run: Run; token: string; onSaved: ()
             Copy link
           </pb-button>
         )}
+        {game && (
+          <pb-button
+            variant="secondary"
+            onClick={() =>
+              picturePng({ results: results(game), title: titleOf(run) }).then(
+                (png) => shareFile(new File([png], "craps-results.png", { type: "image/png" })),
+                () => setSaid("This browser could not draw the picture."),
+              )
+            }
+          >
+            Result picture
+          </pb-button>
+        )}
       </div>
       {link ? (
         <input
@@ -86,12 +110,12 @@ function RunCard({ run, token, onSaved }: { run: Run; token: string; onSaved: ()
   );
 }
 
-export function Runs() {
+export function Runs({ game, onNewRun }: { game: Game; onNewRun: () => void }) {
   const [open, setOpen] = useState(false);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [saved, setSaved] = useState<Listed[] | { problem: string }>([]);
-  const [sample, setSample] = useState("");
-  const [pictureSaid, setPictureSaid] = useState("");
+  /** The run on screen, as a token. */
+  const [mineToken, setMineToken] = useState<{ game: Game; token: string } | null>(null);
   /** Only the latest thing opened is shown, however long each takes to read. */
   const latest = useRef(0);
 
@@ -107,9 +131,17 @@ export function Runs() {
     try {
       const token = (await read()).trim();
       const decoded = await decodeRun(token);
-      next = decoded.ok ? { run: decoded.run, token } : { reason: decoded.reason };
-    } catch {
-      next = { reason: "It could not be read." };
+      if (!decoded.ok) next = { reason: decoded.reason };
+      else {
+        const { run } = decoded;
+        // Under other rules a replay would not be the same run, so none is shown (spec §5).
+        const game = rulesNote(run) ? null : await replay(run);
+        next = { run, token, game };
+      }
+    } catch (error) {
+      next = {
+        reason: error instanceof Refused ? error.message : "It could not be read.",
+      };
     }
     if (mine === latest.current) setOpened(next);
   }, []);
@@ -130,8 +162,17 @@ export function Runs() {
   useEffect(() => {
     if (!open) return;
     refresh();
-    encodeRun(sampleRun).then(setSample);
-  }, [open, refresh]);
+    let stale = false;
+    encodeRun(toRun(game)).then(
+      (token) => {
+        if (!stale) setMineToken({ game, token });
+      },
+      () => setMineToken(null),
+    );
+    return () => {
+      stale = true;
+    };
+  }, [open, refresh, game]);
 
   return (
     <>
@@ -156,12 +197,36 @@ export function Runs() {
                     key={opened.token}
                     run={opened.run}
                     token={opened.token}
+                    game={opened.game}
                     onSaved={refresh}
                   />
+                  {opened.game && <ResultsBody run={results(opened.game)} />}
                 </>
               )}
             </section>
           )}
+          <section aria-label="This run">
+            <h3>This run</h3>
+            {mineToken && mineToken.game.rolls.length > 0 ? (
+              <RunCard
+                run={toRun(mineToken.game)}
+                token={mineToken.token}
+                game={mineToken.game}
+                onSaved={refresh}
+              />
+            ) : (
+              <p className="note">Roll the dice and there is a run to save and share.</p>
+            )}
+            <pb-button
+              variant="secondary"
+              onClick={() => {
+                onNewRun();
+                setOpen(false);
+              }}
+            >
+              Start a new run
+            </pb-button>
+          </section>
           <section>
             <h3>Open a file</h3>
             <input
@@ -202,7 +267,7 @@ export function Runs() {
                   <li key={id}>
                     <span>
                       {decoded.ok
-                        ? `${titleOf(decoded.run)}, ${rolls(decoded.run)} rolls${isSample(decoded.run) ? " (sample)" : ""}`
+                        ? `${titleOf(decoded.run)}, ${rolls(decoded.run)} rolls`
                         : `Cannot be opened. ${decoded.reason}`}
                       <small> {new Date(when).toLocaleDateString()}</small>
                     </span>
@@ -224,26 +289,6 @@ export function Runs() {
                 ))}
               </ul>
             )}
-          </section>
-          <section aria-label="Sample run">
-            <h3>Try it with a sample</h3>
-            <p className="note">There is no game to save yet.</p>
-            {sample && <RunCard run={sampleRun} token={sample} onSaved={refresh} />}
-            <pb-button
-              variant="secondary"
-              onClick={() =>
-                picturePng({ results: fakeRun, title: "Sample results", madeUp: true }).then(
-                  (png) =>
-                    shareFile(new File([png], "craps-sample-results.png", { type: "image/png" })),
-                  () => setPictureSaid("This browser could not draw the picture."),
-                )
-              }
-            >
-              Sample result picture
-            </pb-button>
-            <p className="note" role="status">
-              {pictureSaid}
-            </p>
           </section>
         </div>
         <p slot="footer" className="runs-statement">

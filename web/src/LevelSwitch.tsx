@@ -5,6 +5,7 @@
  * class: the version is pinned, and e2e/fit.e2e.ts fails if an update brings the second row back.
  */
 import { useEffect, useRef } from "react";
+import type { Level } from "./engine/useGame";
 
 const LEVELS = [
   ["play", "Play"],
@@ -13,7 +14,7 @@ const LEVELS = [
   ["full_auto", "Full auto"],
 ] as const;
 
-export function LevelSwitch() {
+export function LevelSwitch({ level, onLevel }: { level: Level; onLevel: (level: Level) => void }) {
   const group = useRef<HTMLElementTagNameMap["pb-choice-group"]>(null);
 
   useEffect(() => {
@@ -27,8 +28,20 @@ export function LevelSwitch() {
     };
   }, []);
 
+  useEffect(() => {
+    const element = group.current;
+    if (!element) return;
+    // The page holds the choice, so the group is told rather than left to change itself.
+    const change = (event: Event) => {
+      event.preventDefault();
+      onLevel((event as CustomEvent<{ value: Level }>).detail.value);
+    };
+    element.addEventListener("change", change);
+    return () => element.removeEventListener("change", change);
+  }, [onLevel]);
+
   return (
-    <pb-choice-group ref={group} value="play" aria-label="How much is done for you">
+    <pb-choice-group ref={group} value={level} aria-label="How much is done for you">
       {LEVELS.map(([value, label]) => (
         <pb-choice key={value} value={value}>
           {label}

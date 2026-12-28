@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { sample, script } from "../fake";
 import type { TableView } from "../view";
 import { Felt } from "./Felt";
+import { sample, script } from "./fixtures";
 import { betKey } from "./layout";
 import { arrivals, leaving, mark, news, type Table } from "./roll";
 

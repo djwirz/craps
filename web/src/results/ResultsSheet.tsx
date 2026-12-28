@@ -1,22 +1,28 @@
-/** The Results button and the sheet it opens. Fed a made-up run until the core can play one. */
+/** The Results button and the sheet it opens, for the run on screen. */
 import "@djwirzz/components/sheet";
-import { useState } from "react";
-import { fakeRun } from "./fake";
+import { STATEMENT } from "../share/picture";
 import { ResultsBody } from "./ResultsBody";
+import type { RunResults } from "./types";
 import "./results.css";
 
-export function ResultsSheet() {
-  const [open, setOpen] = useState(false);
-
+export function ResultsSheet({
+  open,
+  onOpen,
+  run,
+}: {
+  open: boolean;
+  onOpen: (open: boolean) => void;
+  run: RunResults;
+}) {
   return (
     <>
-      <pb-button className="results-open" variant="secondary" onClick={() => setOpen(true)}>
+      <pb-button className="results-open" variant="secondary" onClick={() => onOpen(true)}>
         Results
       </pb-button>
-      <pb-sheet label="Results" open={open} onpb-close={() => setOpen(false)}>
-        <ResultsBody run={fakeRun} madeUp />
+      <pb-sheet label="Results" open={open} onpb-close={() => onOpen(false)}>
+        {open && <ResultsBody run={run} />}
         <p slot="footer" className="results-statement">
-          Play money. No strategy changes the house edge of any bet. One run is mostly luck.
+          {STATEMENT}
         </p>
       </pb-sheet>
     </>

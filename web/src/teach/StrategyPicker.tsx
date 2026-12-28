@@ -5,9 +5,11 @@ import { STRATEGIES } from "./strategies";
 export function StrategyPicker({
   chosen,
   onChoose,
+  restarts = false,
 }: {
   chosen: string | null;
   onChoose: (id: string) => void;
+  restarts?: boolean;
 }) {
   return (
     <div className="teach">
@@ -15,7 +17,12 @@ export function StrategyPicker({
         <strong>No strategy changes the house edge of any bet.</strong> A strategy changes how much
         is at risk and how widely results swing. These are ways people bet, not ways to win.
       </p>
-      <p className="note">Nothing plays yet, so choosing one only marks it.</p>
+      {restarts && (
+        <p className="note">
+          This run has bets from a strategy. Choosing another starts a new run; save this one first
+          if you want to keep it.
+        </p>
+      )}
 
       {STRATEGIES.map((strategy) => (
         <details key={strategy.id} name="strategy" data-strategy={strategy.id}>

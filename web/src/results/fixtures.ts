@@ -1,4 +1,4 @@
-/** A made-up run to draw the sheet with. Nobody rolled it, and its totals are made up too. */
+/** For tests: a made-up run to draw the sheet with. Nobody rolled it. */
 import type { RunResults } from "./types";
 
 export const fakeRun: RunResults = {

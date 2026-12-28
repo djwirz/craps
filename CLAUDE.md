@@ -3,9 +3,9 @@
 A phone-first game of regular craps with strategy coaching and auto play: play money, no server yet, no accounts. A sibling of crapless, meant to end up working the same way. Refer to the person who owns it as "the owner", with they/them.
 
 ## Status
-The page is a preview on GitHub Pages, drawn with sample data: the felt, How to play, the strategy picker and a results sheet. Nothing plays yet. The five strategies and their dice-list cases are in `strategies/`. The craps rules (slice 1a) are in `rules-core`. The ADRs are accepted.
+Slice 1 (spec §9) is built: the page plays, by hand and by the five strategies in `strategies/`, on the `craps-core` package pinned to a `rules-core` release. Results, saves and links replay real runs (ADR 0006, 0009, 0010).
 
-**Next:** the rest of slice 1 (spec §9): strategies and dice in `rules-core` (1b), then connecting the page to it (1c).
+**Next:** slice 2: stop rules, speed, settings.
 
 **Checks:** in `web/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e` (the page fits a phone without scrolling; first `npx playwright install chromium`). CI also runs gitleaks.
 

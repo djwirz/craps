@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { choose } from "./table";
 
 // The last two are what is left of the first two with a browser's bars showing.
 for (const [width, height] of [
@@ -21,10 +22,10 @@ for (const [width, height] of [
     // Every part is on screen, and in order without covering the one before it.
     let below = 0;
     for (const part of [
-      ".preview",
       "pb-choice-group",
       ".felt",
       ".news",
+      ".strip",
       ".rail",
       ".throw",
       ".statement",
@@ -35,7 +36,8 @@ for (const [width, height] of [
       expect(box.y + box.height, part).toBeLessThanOrEqual(height);
       below = box.y + box.height;
     }
-    // The switch is one row, and it moves.
+    // The switch is one row, and it moves: full auto, once there is a strategy to run it.
+    await choose(page, "three-point-molly");
     const levels = await page.locator("pb-choice-group").boundingBox();
     expect(levels?.height).toBeLessThan(60);
     const fullAuto = page.locator("pb-choice", { hasText: "Full auto" });

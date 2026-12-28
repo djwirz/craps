@@ -1,7 +1,7 @@
-/** A made-up table with a chip on every kind of spot, and scripted throws from it. Not rules. */
-import { useState } from "react";
-import type { Table } from "./table/roll";
-import type { Bet, TableView } from "./view";
+/** For tests: a made-up table with a chip on every kind of spot, and throws from it. */
+
+import type { Bet, TableView } from "../view";
+import type { Table } from "./roll";
 
 export const sample: TableView = {
   point: 6,
@@ -131,13 +131,3 @@ export const script: [Table, ...Table[]] = [
     },
   },
 ];
-
-/** Steps through the script, and goes back to its start after the last throw. */
-export function useScript(): { table: Table; next: () => void; over: boolean } {
-  const [at, setAt] = useState(0);
-  return {
-    table: script[at] ?? script[0],
-    next: () => setAt((i) => (i + 1) % script.length),
-    over: at === script.length - 1,
-  };
-}
