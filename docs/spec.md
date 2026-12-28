@@ -164,6 +164,11 @@ The core work happens in `rules-core`, under its own spec and ADRs; its spec cur
 4. **Many runs and comparing** in a worker, with timings written down.
 5. **The rest of the table:** buy and lay, then hardways and propositions.
 
+**To research, not yet scheduled:** a felt that looks like a real craps table, so that what is learned here carries over to one.
+- One end of the table, not both, with the usual positions and shapes.
+- The middle section (hardways and propositions) beside it on wide screens, and a swipe away on a phone.
+- To find out: what it would take, whether the tap spots stay big enough on a short phone, and how much can show before slice 5 adds the middle bets.
+
 After v1: shared tables with a server that rolls and settles, as in crapless, with its own ADRs.
 
 ## 10. Acceptance criteria (v1 "done": slices 1 to 4)
