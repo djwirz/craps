@@ -5,7 +5,11 @@
 export const PLACE_NUMBERS = [4, 5, 6, 8, 9, 10] as const;
 export type PlaceNumber = (typeof PLACE_NUMBERS)[number];
 
-export type Bet = { chips: number } & (
+export type Bet = {
+  chips: number;
+  /** Set on a bet booked at the table maximum: what the strategy asked for (spec §4). */
+  asked?: number;
+} & (
   | { spot: "pass" | "dont_pass" | "field" }
   /** With no number, the bet is still travelling. */
   | { spot: "come" | "dont_come"; number?: PlaceNumber }
