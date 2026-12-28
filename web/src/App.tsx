@@ -2,6 +2,7 @@
 import { sample } from "./fake";
 import { LevelSwitch } from "./LevelSwitch";
 import { ResultsSheet } from "./results/ResultsSheet";
+import { Runs } from "./share/Runs";
 import { ChipRail } from "./table/ChipRail";
 import { Dice } from "./table/Dice";
 import { Felt } from "./table/Felt";
@@ -12,7 +13,9 @@ export function App() {
     <main>
       <h1 className="hidden">Craps</h1>
       <p className="preview">Preview: a sample table. Nothing plays yet.</p>
-      <Teach />
+      <Teach>
+        <Runs />
+      </Teach>
       <LevelSwitch />
       <Felt view={sample} />
       <ChipRail values={sample.chipValues} bankroll={sample.bankroll} />

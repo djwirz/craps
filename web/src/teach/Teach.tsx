@@ -1,12 +1,13 @@
 /** The row that opens How to play and the strategy picker, and their two sheets. */
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { HowToPlay } from "./HowToPlay";
 import { StrategyPicker } from "./StrategyPicker";
 import { STRATEGIES } from "./strategies";
 import "@djwirzz/components/sheet";
 import "./teach.css";
 
-export function Teach() {
+/** `children` are further buttons for the row, with their sheets. */
+export function Teach({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState<"help" | "strategy" | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const name = STRATEGIES.find((strategy) => strategy.id === chosen)?.name;
@@ -31,6 +32,7 @@ export function Teach() {
           }}
         />
       </pb-sheet>
+      {children}
     </div>
   );
 }
