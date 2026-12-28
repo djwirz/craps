@@ -1,7 +1,7 @@
 # 3. Play money only
 
 Date: 2026-12-28
-Status: Proposed
+Status: Accepted
 
 ## Context
 Carried over from crapless's ADR 0003. Gambling law generally turns on prize, chance and payment. Free chips with nothing for sale and nothing to win leave only chance. In Kater v. Churchill Downs (9th Circuit, 2018), virtual chips in a game that sold them were treated as a thing of value under Washington law. App stores rate simulated gambling as adult content. This is not legal advice. Strategy coaching adds a risk of its own: it can read as advice for real-money play.
