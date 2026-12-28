@@ -6,6 +6,7 @@
 import "@djwirzz/components/sheet";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { randomSeed } from "../engine/game";
+import { type Lines, ROLL_COUNTS } from "../engine/prefs";
 import { chips } from "../results/format";
 import "../results/results.css";
 import { STATEMENT } from "../share/picture";
@@ -18,7 +19,6 @@ import { useBatch } from "./useBatch";
 import "./many.css";
 
 export const RUN_COUNTS = [100, 1_000, 10_000];
-export const ROLL_COUNTS = [50, 200, 1_000];
 
 const fileOf = (id: string) => STRATEGIES.find((s) => s.id === id)?.file;
 
@@ -27,18 +27,23 @@ export function ManyRuns({
   onClose,
   chosen,
   settings,
+  stops,
 }: {
   open: boolean;
   onClose: () => void;
   chosen: string | null;
   settings: Settings;
+  /** The stop rules set for Full auto, so a batch starts out matching them. */
+  stops: Lines & { stopRolls: number };
 }) {
   const { state, start, cancel } = useBatch();
   /** Null until picked here, so the table's strategy is offered first. */
   const [strategy, setStrategy] = useState<string | null>(null);
   const [other, setOther] = useState("");
   const [runs, setRuns] = useState(1_000);
-  const [rolls, setRolls] = useState(200);
+  /** Null until picked here, so the roll stop is offered first. */
+  const [picked, setRolls] = useState<number | null>(null);
+  const rolls = picked ?? stops.stopRolls;
   const [opened, setOpened] = useState<{ strategy: Strategy; seed: string } | null>(null);
   const top = useRef<HTMLDivElement>(null);
 
@@ -147,6 +152,13 @@ export function ManyRuns({
                 </button>
               )}
             </form>
+
+            {(stops.above !== null || stops.below !== null) && (
+              <p className="note">
+                Your chip stop lines are not used here: every run plays all its rolls unless it runs
+                short.
+              </p>
+            )}
 
             {state.status === "running" && (
               <div className="progress">

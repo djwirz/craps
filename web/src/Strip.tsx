@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { Decision } from "./engine/core";
 import { bankrollOf } from "./engine/game";
 import { betName } from "./engine/names";
-import { hasWork, type Play, RUN_LENGTH } from "./engine/useGame";
+import { hasWork, type Play } from "./engine/useGame";
 
 /** The strategy's counts, such as "hits 2", so a strategy that is waiting does not look stuck. */
 const counts = (memory: Record<string, number>) =>
@@ -103,7 +103,10 @@ export function Strip({
     if (count) text += ` (${count})`;
   } else if (auto) {
     if (play.atStop) {
-      text = `${game.rolls.length} rolls done.`;
+      const { lineStop } = play;
+      text = lineStop
+        ? `Stopped: your chips ${lineStop.rule === "above" ? "reached" : "fell to"} ${lineStop.line}.`
+        : `${game.rolls.length} rolls done.`;
       buttons = [
         ["Results", onResults],
         ["Keep going", play.keepGoing],
@@ -114,7 +117,7 @@ export function Strip({
       if (count) text += ` (${count})`;
     }
     if (level === "full_auto") {
-      text = `Roll ${game.rolls.length} of ${Math.max(RUN_LENGTH, game.rolls.length)}. ${text}`;
+      text = `Roll ${game.rolls.length} of ${Math.max(play.stopAt, game.rolls.length)}. ${text}`;
       if (!play.atStop && paused) text = `Paused. ${text}`;
     }
   } else if (bankrollOf(game) < settings.min_bet && game.state.bets.length === 0) {

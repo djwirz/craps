@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import spec from "../../../docs/spec.md?raw";
-import { BET_IDS, BETS } from "./bets";
+import { BET_IDS, BETS, betText } from "./bets";
 import { HowToPlay } from "./HowToPlay";
 import { StrategyPicker } from "./StrategyPicker";
 import { STRATEGIES } from "./strategies";
@@ -52,6 +52,20 @@ describe("How to play", () => {
     expect(text(html)).toContain("Where casinos differ");
     expect(BETS.field.houses).toContain("Pennsylvania");
     expect(BETS.dont_pass.houses).toContain("bar 2");
+  });
+});
+
+describe("a table with other rules", () => {
+  const rules = { field_pays: "pennsylvania", barred: 2 } as const;
+  const shown = text(renderToStaticMarkup(<HowToPlay rules={rules} />));
+
+  it("words the bets as this table has them", () => {
+    expect(betText("field", rules).pays).toBe("1 to 1; 2 and 12 pay 2 to 1");
+    expect(betText("dont_pass", rules).wins).toBe("3 or 12 on the come-out, or 7 before the point");
+    expect(betText("dont_come", rules).pays).toBe("1 to 1; 2 pushes");
+    expect(shown).toContain("This table pushes on 2.");
+    expect(shown).toContain("about 5.6% on this table");
+    expect(shown).not.toContain("12 pushes");
   });
 });
 

@@ -127,7 +127,9 @@ Where houses differ, it is a setting a person can change, and the page says so n
 | Auto bet | the strategy | you | why |
 | Full auto | the strategy | the page, at a chosen speed, with pause | why |
 
-In any level a tap on a bet of your own hands control back to you. **Stop rules** (a number of rolls, 200 by default; a bankroll above or below a line; a bet that cannot be made) are your settings, not part of the strategy.
+In any level a tap on a bet of your own hands control back to you. **Stop rules** (a number of rolls, 200 by default; a bankroll above or below a line; a bet that cannot be made) are your settings, not part of the strategy. They pause full auto and are not part of a run. A line counts the bankroll and what is on the table, on the roll that crosses it. Many runs uses the number of rolls and running short, not the lines (ADR 0011).
+
+**Settings** are kept on the device: full auto's speed (slow, normal, fast), the stop rules, and the table rules where houses differ. Built so far: the field's pays and the barred number. A run keeps the table rules it began with, so a change reaches a run already under way only as a new run. The odds limit is not yet a setting: the core takes one limit for laid odds, which cannot express other houses' limits.
 
 **Results**
 - One run: bankroll against roll, with the start, high, low and end, total money bet, and the expected loss for that money.
@@ -159,7 +161,7 @@ The core work happens in `rules-core`, under its own spec and ADRs; its spec cur
    - 1a. Rules in the core: those bets, house edges, property tests.
    - 1b. Strategy data, `observe` and `decide`, seeded dice, the five strategies and their dice-list tests; a release.
    - 1c. The page: the felt, chips, dice, the four levels, the bankroll line, the statement.
-2. **Teach:** strategy descriptions, what each bet costs, where houses differ, stop rules, speed, How to play.
+2. **Teach:** strategy descriptions, what each bet costs, where houses differ, stop rules, speed, How to play. Built.
 3. **Keep and share:** recorded dice, saves on the device, share link, result picture.
 4. **Many runs and comparing** in a worker, with timings written down. Built: [performance.md](performance.md). It is opened from the Runs sheet.
 5. **The rest of the table:** buy and lay, then hardways and propositions.

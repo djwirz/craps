@@ -21,12 +21,13 @@ function useReducedMotion(): boolean {
   );
 }
 
-export function useThrow(table: Table): { shown: Table; throwing: boolean } {
+export function useThrow(table: Table, animate = true): { shown: Table; throwing: boolean } {
   const still = useReducedMotion();
   const [shown, setShown] = useState(table);
   // With nothing to animate, the new table is drawn at once. Going back to the start is no throw,
   // and neither is a bet changed since the last one.
-  const atOnce = still || table.roll === null || table.roll.number === shown.roll?.number;
+  const atOnce =
+    still || !animate || table.roll === null || table.roll.number === shown.roll?.number;
   if (atOnce && shown !== table) setShown(table);
   const throwing = !atOnce && shown !== table;
 

@@ -1,7 +1,30 @@
+/* One row of four. The buttons give up their side padding so that the longest name still fits. */
 .teach-bar {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--pb-space-2);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: var(--pb-space-1);
+}
+.teach-bar > pb-button,
+.teach-bar > .runs-open,
+.teach-bar > .settings-open {
+  --pb-button-padding-x: var(--pb-space-1);
+  --pb-button-font-size: var(--pb-font-size-md);
+}
+.settings label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pb-space-1);
+}
+.settings select,
+.settings input {
+  min-height: 44px;
+  border: 1px solid var(--pb-color-muted);
+  border-radius: var(--pb-radius-sm);
+  background: var(--pb-color-surface);
+  color: var(--pb-color-text);
+  font-family: var(--pb-font-family-sans);
+  /* Smaller text in a field makes iOS zoom the page. */
+  font-size: 16px;
 }
 
 .teach {

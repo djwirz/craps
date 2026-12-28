@@ -1,6 +1,6 @@
 /** One portrait screen: the level switch, the felt, the chips, the dice and Roll. */
 import { useCallback, useMemo, useState } from "react";
-import { results, strategyHasBet, toRun } from "./engine/game";
+import { chipsHeld, results, strategyHasBet, toRun } from "./engine/game";
 import { type Level, useGame } from "./engine/useGame";
 import { CHIP_VALUES, toBet } from "./engine/view";
 import { LevelSwitch } from "./LevelSwitch";
@@ -11,6 +11,7 @@ import { ChipRail, type Picked } from "./table/ChipRail";
 import { Felt } from "./table/Felt";
 import { news } from "./table/roll";
 import { ThrowDice } from "./table/ThrowDice";
+import { Settings } from "./teach/Settings";
 import { STRATEGIES } from "./teach/strategies";
 import { Teach, type TeachSheet } from "./teach/Teach";
 
@@ -68,6 +69,7 @@ export function App() {
         }}
         chosen={game.strategy?.id ?? null}
         restarts={strategyHasBet(game)}
+        rules={game.state.settings}
         onChoose={(id) => {
           const strategy = STRATEGIES.find((s) => s.id === id)?.file;
           if (strategy) play.choose(strategy);
@@ -76,7 +78,14 @@ export function App() {
           setSheet(null);
         }}
       >
-        <Runs game={game} onNewRun={play.newRun} />
+        <Runs game={game} onNewRun={play.newRun} prefs={play.prefs} />
+        <Settings
+          prefs={play.prefs}
+          onPrefs={play.setPrefs}
+          held={chipsHeld(game.state)}
+          table={game.state.settings}
+          onNewRun={play.newRun}
+        />
       </Teach>
       <LevelSwitch level={level} onLevel={chooseLevel} />
       <Felt
