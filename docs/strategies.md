@@ -89,6 +89,15 @@ Ours, where the sources are silent: making the point does not reset it. **The me
 
 It bets less often, so it loses less in chips on average. The edge on what is bet is the same.
 
+## Do they work at this table?
+A throwaway simulation of the rules in the spec (not the core, which does not exist yet) ran each strategy over a few thousand sessions of 200 rolls at a minimum of 5 from 1000 chips. Every bet the five ask for is allowed and pays in whole chips.
+
+- The 111 risks far more than the others: about a quarter of its sessions could not cover a bet before 200 rolls. The page should say so before it runs.
+- The other four almost never ran short.
+- 5-Count has chips on the table on well under half the rolls, so coach mode has to show the count, or it looks stuck.
+
+Slice 1b repeats this against the core.
+
 ## Not checked
 - The Arnold and The 111 rest on one source each.
 - The Three Point Molly and Casino.org Iron Cross pages were read on 2026-12-28 and not re-read while drafting this.

@@ -12,7 +12,7 @@ Casinos differ on the field's 12, on when commission is charged and on whether h
 3. **Make the person choose before playing:** a wall of questions before the first roll.
 
 ## Decision
-Option 1, with the defaults and their grounds in `docs/spec.md` §4. Where houses differ, the page says so beside the bet.
+Option 1, with the defaults and their grounds in `docs/spec.md` §4. Where houses differ, the person can change it and the page says so beside the bet. The field defaults to the Las Vegas pays with a Pennsylvania choice; commission is paid on placing, with charging on a win as a choice.
 
 Sources read on 2026-12-28: Wizard of Odds' craps page and Pennsylvania's craps regulations. They do not agree everywhere (Pennsylvania's payout section pays 2 to 1 on both field numbers), and neither sets how commission rounds: rounding down with a minimum of 1 is common practice as far as we found, not a rule.
 

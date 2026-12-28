@@ -38,7 +38,7 @@ Sources: [Wizard of Odds, craps](https://wizardofodds.com/games/craps/basics/) a
 | Place 4 or 10 | the number before a 7 | 7 | 9 to 5 | about 6.7% |
 | Place 5 or 9 | the number before a 7 | 7 | 7 to 5 | 4% |
 | Place 6 or 8 | the number before a 7 | 7 | 7 to 6 | about 1.5% |
-| Field (one roll) | 2, 3, 4, 9, 10, 11, 12 | 5, 6, 7, 8 | 1 to 1; 2 pays 2 to 1; 12 pays 3 to 1 | about 2.8% |
+| Field (one roll) | 2, 3, 4, 9, 10, 11, 12 | 5, 6, 7, 8 | 1 to 1; 2 pays 2 to 1; 12 pays 3 to 1 | about 2.8% (about 5.6% on the Pennsylvania setting) |
 
 **Later bets** (slice 5):
 
@@ -59,7 +59,7 @@ Sources: [Wizard of Odds, craps](https://wizardofodds.com/games/craps/basics/) a
 | Starting bankroll | 1000, refill free | ours, as in crapless |
 | Odds limit | 3x, 4x, 5x on 4/10, 5/9, 6/8 | "3-4-5x", what most casinos allow |
 | Laid odds limit | 6x the flat bet | the same rule, limiting the win to 5x |
-| Field 2 / 12 | 2 to 1 / 3 to 1 | common in Las Vegas. **Houses differ:** many pay 2 to 1 on both, which about doubles the edge |
+| Field 2 / 12 | 2 to 1 / 3 to 1 (the **Las Vegas** setting) | common there. **Houses differ:** the **Pennsylvania** setting pays 2 to 1 on both, which about doubles the edge |
 | Barred on the don'ts | 12 | the common choice; a few places bar 2 |
 | Place and buy bets on a come-out | off | usual |
 | Come odds on a come-out | off; returned if the Come bet is decided then | usual |
@@ -68,7 +68,7 @@ Sources: [Wizard of Odds, craps](https://wizardofodds.com/games/craps/basics/) a
 | Commission | 5% of a buy bet, or of a lay bet's possible win, paid when the bet is made and not returned | **houses differ:** many charge it only on a win, which lowers the edge |
 | Commission in whole chips | rounded down, at least 1 | a common practice, not a published rule |
 
-Where houses differ, the page says so next to the bet.
+Where houses differ, it is a setting a person can change, and the page says so next to the bet. Field has two named choices, Las Vegas (default) and Pennsylvania. Commission is "when the bet is made" (default) or "on a win".
 
 **Amounts.** Chips are whole numbers. A bet that would not pay in whole chips is refused; winnings are never rounded. A strategy asks for an amount and the engine's step rounds it: flat and Place bets up to the next allowed amount (a 5-unit Place 6 becomes 6), odds down to the largest allowed amount under the limit.
 

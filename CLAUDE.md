@@ -11,7 +11,7 @@ Spec, strategies and draft ADRs only. Nothing is built. The ADRs are `Proposed` 
 
 ## How we work
 - **Fun first.** It also goes in the portfolio, so tests, CI, ADRs and an honest case study matter. Don't add a tool or feature only to show a skill.
-- Where casinos differ, follow the common published rule, say so in the page, and record it (ADR 0007). Where a strategy's source is silent, label our choice.
+- Where casinos differ, default to the common published rule, offer the other as a setting, say so in the page, and record it (ADR 0007). Where a strategy's source is silent, label our choice.
 - Public repo, MIT licence, GitHub Pages.
 - Spec first, then one thin slice per change (spec §9). Start each slice in plan mode.
 - Once the repo has a remote: pull requests only, never push to `main`. Creating that remote is the owner's step.
