@@ -28,6 +28,6 @@ npm run dev -- --host
 
 ## Docs
 
-Start with [docs/spec.md](docs/spec.md), [docs/strategies.md](docs/strategies.md) and [docs/adr/](docs/adr/).
+Start with [docs/spec.md](docs/spec.md), [docs/strategies.md](docs/strategies.md) and [docs/adr/](docs/adr/). See also the [privacy note](docs/privacy.md) and the [law check](docs/law-check.md) (not legal advice).
 
 MIT licence.

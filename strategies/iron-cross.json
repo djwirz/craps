@@ -4,11 +4,11 @@
   "version": 1,
   "name": "Iron Cross",
   "sources": [
-    { "name": "Casino.org", "url": "https://www.casino.org/blog/iron-cross-craps/" },
+    { "name": "Gaming and Destinations", "url": "https://gaminganddestinations.com/craps-tip-the-iron-cross/" },
     { "name": "Oh Craps! strategy list (another version)", "url": "https://marconius.com/craps/allStrats.html" }
   ],
   "choices": [
-    "The plain version: no pass bet or odds, and the field stays up however often it hits. Another version does both differently."
+    "The plain version: no pass bet or odds. Ours, where the source is silent: bets go up only while there is a point, and the field stays up however often it hits. Another version does this differently."
   ],
   "counters": {},
   "observe": [],
