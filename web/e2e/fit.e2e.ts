@@ -20,7 +20,15 @@ for (const [width, height] of [
 
     // Every part is on screen, and in order without covering the one before it.
     let below = 0;
-    for (const part of [".preview", "pb-choice-group", ".felt", ".rail", ".throw", ".statement"]) {
+    for (const part of [
+      ".preview",
+      "pb-choice-group",
+      ".felt",
+      ".news",
+      ".rail",
+      ".throw",
+      ".statement",
+    ]) {
       const box = await page.locator(part).boundingBox();
       if (!box) throw new Error(`${part} is not shown`);
       expect(box.y, part).toBeGreaterThanOrEqual(below);
