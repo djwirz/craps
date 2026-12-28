@@ -7,7 +7,7 @@ Spec, strategies and draft ADRs only. Nothing is built. The ADRs are `Proposed` 
 
 **Next:** slice 1 (spec §9), starting with `rules-core`.
 
-**Checks:** none yet. Slice 1 adds them and lists them here.
+**Checks:** in `web/`: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e` (the page fits a phone without scrolling; first `npx playwright install chromium`). CI also runs gitleaks.
 
 ## How we work
 - **Fun first.** It also goes in the portfolio, so tests, CI, ADRs and an honest case study matter. Don't add a tool or feature only to show a skill.

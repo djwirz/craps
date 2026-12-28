@@ -4,6 +4,28 @@ A phone-first game of regular craps with play money. Play it yourself, or pick a
 
 **No strategy changes the house edge of any bet.**
 
-Nothing is built yet. Start with [docs/spec.md](docs/spec.md), [docs/strategies.md](docs/strategies.md) and [docs/adr/](docs/adr/).
+So far the page is a preview: the table drawn with sample data. Nothing plays yet.
+
+## Run it
+
+In `web/`, with Node 22:
+
+```bash
+npm ci
+```
+
+```bash
+npm run dev
+```
+
+To try it on a phone on the same Wi-Fi, use this instead and open the "Network" address it prints:
+
+```bash
+npm run dev -- --host
+```
+
+## Docs
+
+Start with [docs/spec.md](docs/spec.md), [docs/strategies.md](docs/strategies.md) and [docs/adr/](docs/adr/).
 
 MIT licence.
