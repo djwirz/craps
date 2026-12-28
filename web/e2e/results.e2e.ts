@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { roll } from "./table";
 
 for (const [width, height] of [
   [390, 844],
@@ -9,12 +10,15 @@ for (const [width, height] of [
   test(`results open over the table at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("./");
+    for (let i = 0; i < 3; i++) {
+      await roll(page).click();
+      await expect(page.locator(".news")).toContainText("Rolled");
+    }
     const open = page.getByRole("button", { name: "Results" });
     await open.click();
 
     const sheet = page.getByRole("dialog", { name: "Results" });
     await expect(sheet).toBeVisible();
-    await expect(page.getByText("Made-up numbers, not a real run.")).toBeInViewport();
     // The statement is in the footer, so it is on screen without scrolling.
     await expect(page.locator(".results-statement")).toBeInViewport({ ratio: 1 });
     const sideways = await page.evaluate(

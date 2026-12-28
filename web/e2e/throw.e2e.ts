@@ -1,21 +1,22 @@
 import { expect, type Page, test } from "@playwright/test";
+import { bankroll, fits, news, roll, spot } from "./table";
 
-const news = (page: Page) => page.locator(".news");
 const dice = (page: Page) => page.getByRole("button", { name: "Throw the dice" });
-const roll = (page: Page) => page.locator(".throw pb-button[variant=primary]");
+const WAITING = "Tap Roll, or flick the dice up.";
 
 test("a tap holds the table back until the dice land", async ({ page }) => {
   await page.goto("./");
+  await spot(page, "Field").click();
   await roll(page).click();
   await expect(news(page)).toHaveText("The dice are in the air.");
   // The result must not show early.
-  await expect(page.locator(".bankroll strong")).toHaveText("812");
+  await expect(bankroll(page)).toHaveText("995");
   await expect(page.locator(".felt [data-mark]")).toHaveCount(0);
 
-  await expect(news(page)).toHaveText("Rolled 8. You won 35, lost 5.");
-  await expect(page.locator(".bankroll strong")).toHaveText("877");
-  await expect(page.locator(".felt [data-mark]")).toHaveCount(5);
-  await expect(page.locator('[data-bet="field"]')).toHaveCount(0);
+  await expect(news(page)).toContainText("Rolled");
+  // The field is decided on every roll.
+  await expect(page.locator(".felt [data-mark]")).toHaveCount(1);
+  await expect(news(page)).toContainText(/You (won|lost)/);
 });
 
 test("a flick up throws once; a drag down does not", async ({ page }) => {
@@ -32,25 +33,26 @@ test("a flick up throws once; a drag down does not", async ({ page }) => {
   };
 
   await drag(20);
-  await expect(news(page)).toHaveText("Tap Roll, or flick the dice up.");
+  await expect(news(page)).toHaveText(WAITING);
   await drag(-80);
-  await expect(news(page)).toHaveText("Rolled 8. You won 35, lost 5.");
+  await expect(news(page)).toContainText("Rolled");
 });
 
 test("tapping the dice and the keyboard both throw", async ({ page }) => {
   await page.goto("./");
   await dice(page).click();
-  await expect(news(page)).toContainText("Rolled 8.");
+  await expect(news(page)).toContainText("Rolled");
   await dice(page).press("Enter");
-  await expect(news(page)).toContainText("point made");
+  await expect(news(page)).toHaveText("The dice are in the air.");
 });
 
 test("reduced motion shows the result at once, with nothing moving", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
+  await spot(page, "Field").click();
   // Read in the same task as the click: with no wait, there is nothing to wait for.
   await roll(page).click();
-  expect(await news(page).textContent()).toBe("Rolled 8. You won 35, lost 5.");
+  expect(await news(page).textContent()).toContain("Rolled");
   const moving = await page.evaluate(() => document.getAnimations().length);
   expect(moving).toBe(0);
   for (const chip of await page.locator("[data-leaving]").all()) {
@@ -58,28 +60,19 @@ test("reduced motion shows the result at once, with nothing moving", async ({ pa
   }
 });
 
-// The long lines and the tag must not push anything off a small phone.
+// The long lines must not push anything off a small phone.
 for (const [width, height] of [
   [390, 844],
   [375, 553],
 ] as const) {
-  test(`the whole script fits ${width}x${height}`, async ({ page }) => {
+  test(`twenty rolls fit ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width, height });
     await page.goto("./");
-    for (let n = 1; n <= 5; n++) {
+    for (let n = 1; n <= 20; n++) {
+      await spot(page, "Field").click();
       await roll(page).click();
-      const line = await news(page).boundingBox();
-      expect(line?.height, `roll ${n}`).toBeLessThan(24);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollHeight - window.innerHeight,
-      );
-      expect(overflow).toBe(0);
-      if (n === 3) await expect(page.locator(".table-max")).toContainText("asked 600");
+      await fits(page);
     }
-    await expect(roll(page)).toHaveText("Start again");
-    await roll(page).click();
-    await expect(news(page)).toHaveText("Tap Roll, or flick the dice up.");
-    await expect(page.locator(".bankroll strong")).toHaveText("812");
   });
 }

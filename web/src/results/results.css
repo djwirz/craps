@@ -24,13 +24,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.made-up {
-  padding: var(--pb-space-1) var(--pb-space-2);
-  border: 1px dashed var(--pb-color-warn);
-  border-radius: var(--pb-radius-sm);
-  color: var(--pb-color-warn);
-  text-align: center;
-}
 .points {
   display: flex;
   justify-content: space-between;

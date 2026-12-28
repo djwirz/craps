@@ -1,5 +1,6 @@
 /** The felt, drawn from a TableView and the roll that led to it. Display only: it decides nothing. */
 import type { CSSProperties } from "react";
+import type { Zone } from "../engine/hand";
 import { type Bet, PLACE_NUMBERS, type TableView } from "../view";
 import { Chip } from "./Chip";
 import {
@@ -59,7 +60,53 @@ function Lowered({ bet, asked }: { bet: Bet; asked: number }) {
   );
 }
 
-export function Felt({ view, roll = null }: { view: TableView; roll?: Roll | null }) {
+/** Where a tap lands, over everything drawn, so that chips never get in the way. */
+const ZONES: { zone: Zone; area: Area; name: string }[] = [
+  ...PLACE_NUMBERS.flatMap((n) => {
+    const box = (top: number, bottom: number) => ({
+      x: columnLeft(n),
+      y: top,
+      w: COLUMN,
+      h: bottom - top,
+    });
+    return [
+      {
+        zone: { at: "dont_come_number", number: n } as const,
+        area: box(BOX.dontCome, BOX.number),
+        name: `Lay odds on don't come ${n}`,
+      },
+      {
+        zone: { at: "come_number", number: n } as const,
+        area: box(BOX.come, BOX.place),
+        name: `Come ${n} odds`,
+      },
+      {
+        zone: { at: "place", number: n } as const,
+        area: box(BOX.place, BOX.bottom),
+        name: `Place ${n}`,
+      },
+    ];
+  }),
+  { zone: { at: "dont_come" }, area: AREAS.dont_come, name: "Don't come" },
+  { zone: { at: "come" }, area: AREAS.come, name: "Come" },
+  { zone: { at: "field" }, area: AREAS.field, name: "Field" },
+  { zone: { at: "dont_pass" }, area: AREAS.dont_pass, name: "Don't pass" },
+  { zone: { at: "pass" }, area: AREAS.pass, name: "Pass line" },
+  { zone: { at: "odds" }, area: AREAS.odds, name: "Pass odds" },
+];
+
+export function Felt({
+  view,
+  roll = null,
+  ghosts = [],
+  onTap,
+}: {
+  view: TableView;
+  roll?: Roll | null;
+  /** Bets suggested and not yet made. */
+  ghosts?: Bet[];
+  onTap?: (zone: Zone) => void;
+}) {
   const table = { view, roll };
   const from = arrivals(table);
   const gone = leaving(table);
@@ -67,10 +114,12 @@ export function Felt({ view, roll = null }: { view: TableView; roll?: Roll | nul
   const told = results.map((s) => `${spoken(s.bet)} ${mark(s).text}`).join(", ");
   const { dont_come, come, field, dont_pass, pass, odds } = AREAS;
   return (
+    // biome-ignore lint/a11y/useSemanticElements: an SVG has no fieldset.
     <svg
       className="felt"
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      role="img"
+      // A group, so that the spots inside stay reachable.
+      role="group"
       aria-label={`${summary(view)}${told ? ` Last roll: ${told}.` : ""}`}
     >
       {PLACE_NUMBERS.map((n) => {
@@ -166,6 +215,11 @@ export function Felt({ view, roll = null }: { view: TableView; roll?: Roll | nul
             <Chip {...betPosition(bet)} amount={amount} />
           </g>
         ))}
+        {ghosts.map((bet) => (
+          <g key={`ghost-${betKey(bet)}`} className="ghost" data-ghost={betKey(bet)}>
+            <Chip {...betPosition(bet)} amount={bet.chips} />
+          </g>
+        ))}
         {results.map((s) => {
           const { tone, text } = mark(s);
           const { x, y } = betPosition(s.bet);
@@ -183,6 +237,28 @@ export function Felt({ view, roll = null }: { view: TableView; roll?: Roll | nul
           );
         })}
       </g>
+
+      {onTap &&
+        ZONES.map(({ zone, area, name }) => (
+          // biome-ignore lint/a11y/useSemanticElements: an SVG has no button element.
+          <rect
+            key={name}
+            className="tap"
+            role="button"
+            tabIndex={0}
+            aria-label={name}
+            x={area.x}
+            y={area.y}
+            width={area.w}
+            height={area.h}
+            onClick={() => onTap(zone)}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" && event.key !== " ") return;
+              event.preventDefault();
+              onTap(zone);
+            }}
+          />
+        ))}
     </svg>
   );
 }

@@ -1,10 +1,10 @@
-/** One run's results (spec §6). `madeUp` says so on screen while there is no real run to show. */
+/** One run's results (spec §6). */
 import { BankrollChart } from "./BankrollChart";
 import { chips } from "./format";
 import { groupLowered, outcome, summarize } from "./summary";
 import type { RunResults } from "./types";
 
-export function ResultsBody({ run, madeUp }: { run: RunResults; madeUp?: boolean }) {
+export function ResultsBody({ run }: { run: RunResults }) {
   const { start, high, low, end } = summarize(run.bankroll);
   const loss = Math.round(run.expectedLoss);
   const { added, net } = outcome(run.bankroll, run.refills);
@@ -12,7 +12,6 @@ export function ResultsBody({ run, madeUp }: { run: RunResults; madeUp?: boolean
 
   return (
     <div className="results">
-      {madeUp && <p className="made-up">Made-up numbers, not a real run.</p>}
       <BankrollChart bankroll={run.bankroll} refills={run.refills} />
       <dl className="points">
         {(
@@ -66,7 +65,10 @@ export function ResultsBody({ run, madeUp }: { run: RunResults; madeUp?: boolean
           </ul>
         </section>
       )}
-      <p className="note">Bankroll includes the chips on the table.</p>
+      <p className="note">
+        Bankroll includes the chips on the table. Total money bet counts a bet each time it wins or
+        loses.
+      </p>
     </div>
   );
 }

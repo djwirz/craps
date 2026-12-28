@@ -1,4 +1,4 @@
-/** A made-up run to try saving and sharing with. No core played it, and it says so. */
+/** For tests: a well-formed run. The dice are the Arnold's hand-worked case. */
 import type { Run, Strategy } from "./run";
 
 const files = import.meta.glob<Strategy>("../../../strategies/arnold.json", {
@@ -6,15 +6,10 @@ const files = import.meta.glob<Strategy>("../../../strategies/arnold.json", {
   import: "default",
 });
 
-/** The core release a run names when no core made it. */
-export const NO_CORE = "0.0.0";
-
-export const isSample = (run: Run) => run.core === NO_CORE;
-
 export const sampleRun: Run = {
-  format: 1,
+  format: 2,
   rules_version: 1,
-  core: NO_CORE,
+  core: "0.3.0",
   settings: {
     min_bet: 5,
     max_bet: 500,
@@ -29,7 +24,6 @@ export const sampleRun: Run = {
   },
   strategy: Object.values(files)[0] ?? null,
   seed: "sample",
-  // The dice of the Arnold's hand-worked case (strategies/tests/arnold.json).
   dice: "3366564423455333455634221255112216",
   overrides: [],
 };

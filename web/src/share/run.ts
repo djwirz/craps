@@ -4,9 +4,9 @@
  */
 
 export interface Run {
-  format: 1;
+  format: 2;
   rules_version: number;
-  /** The core release that made the run; "0.0.0" when no core did (sample.ts). */
+  /** The core release that made the run. */
   core: string;
   settings: Settings;
   /** The whole strategy, so an old run keeps meaning the same. Null is play by hand (ADR 0009). */
@@ -14,7 +14,9 @@ export interface Run {
   seed: string;
   /** Both faces of every roll, in order: "3425" is 3 and 4, then 2 and 5. */
   dice: string;
-  /** What was done by hand, before the roll with that number (the first roll is 1). */
+  /**
+   * What was done before the roll with that number (the first roll is 1), in order (ADR 0010).
+   */
   overrides: Override[];
 }
 
@@ -52,7 +54,9 @@ export type HandAction =
       /** The total wanted on the spot; 0 takes the bet down. */
       amount: number;
     }
-  | { action: "refill" };
+  | { action: "refill" }
+  /** The strategy's changes were applied here; the core works out what they were. */
+  | { action: "strategy" };
 
 export interface Override {
   roll: number;

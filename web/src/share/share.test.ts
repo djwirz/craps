@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { fakeRun } from "../results/fake";
+import { fakeRun } from "../results/fixtures";
 import { decodeRun, encodeRun, linkFor, MAX_JSON, MAX_LINK_TOKEN, MAX_TOKEN, pack } from "./codec";
 import { rulesNote } from "./core";
+import { sampleRun } from "./fixtures";
 import { pictureSvg, STATEMENT } from "./picture";
 import type { Run, Strategy } from "./run";
-import { sampleRun } from "./sample";
 import { type Box, deleteRun, KEY, listRuns, MAX_SAVED, saveRun } from "./store";
 import { checkRun, MAX_ROLLS } from "./validate";
 
@@ -97,7 +97,7 @@ describe("damaged, edited or oversized input", () => {
   });
 
   test.each<[string, (run: Loose) => void]>([
-    ["newer version", (r) => (r.format = 2)],
+    ["newer version", (r) => (r.format = 3)],
     ["run has a field", (r) => (r.results = [1000])],
     ["run.seed is missing", (r) => delete r.seed],
     ["run.dice is not written", (r) => (r.dice = "37")],
@@ -219,12 +219,10 @@ describe("result picture", () => {
   const svg = pictureSvg({
     results: fakeRun,
     title: '<img src=x onerror="a()"> & co',
-    madeUp: true,
   });
 
-  test("carries the whole statement and says the numbers are made up", () => {
+  test("carries the whole statement", () => {
     for (const sentence of STATEMENT.split(/(?<=\.) /)) expect(svg).toContain(`>${sentence}<`);
-    expect(svg).toContain("Made-up numbers, not a real run.");
     expect(svg).toContain("Chips added 1,000");
     expect(svg).toContain("lowered to the table maximum");
   });

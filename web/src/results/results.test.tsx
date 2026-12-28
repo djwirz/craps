@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { PLOT, scale } from "./chart";
-import { fakeRun } from "./fake";
+import { fakeRun } from "./fixtures";
 import { ResultsBody } from "./ResultsBody";
 import { ResultsSheet } from "./ResultsSheet";
 import { groupLowered, outcome, summarize } from "./summary";
@@ -80,14 +80,11 @@ describe("the results sheet", () => {
     expect(shown).toContain("Expected loss on that money about 17 chips");
   });
 
-  it("marks made-up numbers only when told they are", () => {
-    expect(shown).not.toContain("Made-up");
-    const sheet = text(renderToStaticMarkup(<ResultsSheet />));
-    expect(sheet).toContain("Made-up numbers, not a real run.");
-  });
-
   it("carries the statement, word for word", () => {
-    expect(text(renderToStaticMarkup(<ResultsSheet />))).toContain(
+    const sheet = renderToStaticMarkup(
+      <ResultsSheet open onOpen={() => {}} run={{ ...run, bankroll: [500] }} />,
+    );
+    expect(text(sheet)).toContain(
       "Play money. No strategy changes the house edge of any bet. One run is mostly luck.",
     );
   });
@@ -128,7 +125,7 @@ describe("the results sheet", () => {
     expect(text(html)).toContain("under 1 chip");
   });
 
-  it("is fed a sample that starts at the default bankroll", () => {
+  it("has a fixture that starts at the default bankroll", () => {
     expect(fakeRun.bankroll[0]).toBe(1000);
   });
 });

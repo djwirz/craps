@@ -17,13 +17,12 @@ export interface Picture {
   results: RunResults;
   /** The strategy's name, or how the run was played. */
   title: string;
-  madeUp?: boolean;
 }
 
 export const PICTURE_WIDTH = 1080;
 export const PICTURE_HEIGHT = 1350;
 
-export function pictureSvg({ results, title, madeUp }: Picture): string {
+export function pictureSvg({ results, title }: Picture): string {
   const { bankroll } = results;
   const { start, high, low, end } = summarize(bankroll);
   const { added, net } = outcome(bankroll, results.refills);
@@ -55,7 +54,6 @@ export function pictureSvg({ results, title, madeUp }: Picture): string {
     `<rect width="360" height="450" fill="#121a15"/>`,
     line("Craps: one run", 36, 22, "#f4efe2", 700),
     line(title, 58, 15, muted),
-    madeUp ? line("Made-up numbers, not a real run.", 80, 14, "#f0b64a", 700) : "",
     `<svg x="10" y="90" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">`,
     `<line x1="${PLOT.left}" x2="${PLOT.right}" y1="${y(start.chips)}" y2="${y(start.chips)}" stroke="${muted}" stroke-dasharray="4 4"/>`,
     ...results.refills.map(

@@ -120,13 +120,13 @@ Each entry in `rolls` gives the bets on the table when the dice are thrown, the 
 `capped` lists amounts cut to the table maximum, with what was asked. `short` is what `decide` returned instead of bets, and `added` is the refill taken before trying again. Two extra cases for The 111 cover these: [running short](../strategies/tests/the-111-short.json) and [the maximum](../strategies/tests/the-111-capped.json).
 
 ## Do they work at this table?
-A throwaway simulation of the rules in the spec (not the core, which does not exist yet) ran each strategy over a few thousand sessions of 200 rolls at a minimum of 5 from 1000 chips. Every bet the five ask for is allowed and pays in whole chips.
+The core (`rules-core` v0.3.0) ran each strategy over a few thousand sessions of 200 rolls at a minimum of 5 from 1000 chips, with no refills. No strategy asked for a bet the rules refuse.
 
-- The 111 risks far more than the others: about a quarter of its sessions could not cover a bet before 200 rolls. The page should say so before it runs.
-- The other four almost never ran short.
-- 5-Count has chips on the table on well under half the rolls, so coach mode has to show the count, or it looks stuck.
+- The 111 risks far more than the others: about a quarter of its sessions could not cover a bet before 200 rolls. The page says so before it runs.
+- Three Point Molly ran short in about one session in two hundred; the other three in none.
+- 5-Count has chips on the table on well under half the rolls (from a throwaway simulation made before the core), so the page shows the count, or it would look stuck.
 
-Slice 1b repeats this against the core.
+This says how much each puts at risk, not how well it does.
 
 ## Not checked
 - The Arnold and The 111 rest on one source each.

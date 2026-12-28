@@ -36,5 +36,5 @@ test("a strategy can be read and chosen", async ({ page }) => {
   await the111.locator("pb-button").click();
 
   await expect(page.getByRole("dialog")).toBeHidden();
-  await expect(page.locator("pb-button", { hasText: "Strategy: The 111" })).toBeVisible();
+  await expect(page.locator(".teach-bar > pb-button").nth(1)).toHaveText("The 111");
 });

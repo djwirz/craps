@@ -147,8 +147,8 @@ const strategy = object({
 });
 
 const handAction: Check = (value, at) => {
-  if (isObject(value) && value.action === "refill") {
-    object({ action: oneOf("refill") })(value, at);
+  if (isObject(value) && (value.action === "refill" || value.action === "strategy")) {
+    object({ action: oneOf("refill", "strategy") })(value, at);
   } else {
     object({
       action: oneOf("set_bet"),
@@ -160,7 +160,7 @@ const handAction: Check = (value, at) => {
 };
 
 const run = object({
-  format: oneOf(1),
+  format: oneOf(2),
   rules_version: int(1, 1_000_000),
   core: text(20, /^\d{1,4}\.\d{1,4}\.\d{1,4}$/),
   settings: object({
@@ -179,7 +179,7 @@ const run = object({
   seed: text(64, /^[A-Za-z0-9_-]*$/),
   dice: text(MAX_ROLLS * 2, /^(?:[1-6][1-6])*$/),
   overrides: list(
-    object({ roll: int(1, MAX_ROLLS + 1), actions: list(handAction, 50) }),
+    object({ roll: int(1, MAX_ROLLS + 1), actions: list(handAction, 200) }),
     MAX_ROLLS + 1,
   ),
 });
@@ -188,11 +188,21 @@ export type Checked = { ok: true; run: Run } | { ok: false; reason: string };
 
 export function checkRun(value: unknown): Checked {
   try {
-    if (isObject(value) && Number.isInteger(value.format) && (value.format as number) > 1) {
+    if (isObject(value) && Number.isInteger(value.format) && (value.format as number) > 2) {
       return { ok: false, reason: "This run was made by a newer version of the page." };
+    }
+    if (isObject(value) && value.format === 1) {
+      return {
+        ok: false,
+        reason: "This run was made by the preview page, before the game could play.",
+      };
     }
     run(value, "run");
     const checked = value as Run;
+    const bets = checked.overrides.some((o) => o.actions.some((a) => a.action === "strategy"));
+    if (bets && checked.strategy === null) {
+      return { ok: false, reason: "The run has strategy bets and no strategy." };
+    }
     let last = 0;
     for (const { roll } of checked.overrides) {
       if (roll <= last || roll > checked.dice.length / 2 + 1) {

@@ -2,21 +2,9 @@
  * The five strategies as the picker shows them. Names, reasons, our choices and sources come from
  * strategies/*.json (ADR 0005). Only what those files do not say is written here.
  */
+
+import type { Strategy as StrategyFile } from "../share/run";
 import { BET_IDS, type BetId } from "./bets";
-
-interface Want {
-  spot: "pass" | "dont_pass" | "come" | "dont_come" | "odds" | "place" | "field";
-  number?: number;
-  amount: "full" | { units?: number; chips?: number };
-}
-
-interface StrategyFile {
-  id: string;
-  name: string;
-  sources: { name: string; url: string }[];
-  choices: string[];
-  rules: { want: Want[]; why: string }[];
-}
 
 const files = import.meta.glob<StrategyFile>("../../../strategies/*.json", {
   eager: true,
@@ -35,7 +23,7 @@ const SUMMARIES: Record<string, string> = {
 /** Said before a strategy runs (docs/strategies.md, "Do they work at this table?"). */
 const WARNINGS: Record<string, string> = {
   "the-111":
-    "High risk: it has far more on the table than the others. In a rough simulation at a minimum of 5, starting with 1000 chips, about one session in four could not cover a bet before 200 rolls, which pauses the run.",
+    "High risk: it has far more on the table than the others. Played by the game's own rules at a minimum of 5, starting with 1000 chips, about one session in four could not cover a bet before 200 rolls, which pauses the run.",
 };
 
 const ORDER = ["arnold", "three-point-molly", "iron-cross", "the-111", "five-count"];
@@ -75,6 +63,8 @@ export interface Strategy {
   bets: BetId[];
   choices: string[];
   sources: string[];
+  /** The whole file, which is what the core plays. */
+  file: StrategyFile;
 }
 
 export const STRATEGIES: Strategy[] = Object.values(files)
@@ -89,4 +79,5 @@ export const STRATEGIES: Strategy[] = Object.values(files)
     choices: file.choices,
     // Names only: some sources carry casino adverts, and the page links to no real-money gambling.
     sources: file.sources.map((source) => source.name),
+    file,
   }));
