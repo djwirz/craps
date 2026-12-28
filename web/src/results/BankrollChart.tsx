@@ -3,12 +3,27 @@ import { type PointerEvent, useState } from "react";
 import { HEIGHT, PLOT, scale, WIDTH } from "./chart";
 import { chips } from "./format";
 import { summarize } from "./summary";
+import type { Refill } from "./types";
 
-export function BankrollChart({ bankroll }: { bankroll: [number, ...number[]] }) {
+export function BankrollChart({
+  bankroll,
+  refills,
+}: {
+  bankroll: [number, ...number[]];
+  refills: Refill[];
+}) {
   const [picked, setPicked] = useState<number | null>(null);
   const { start, high, low, end } = summarize(bankroll);
   const { x, y, rollAt } = scale(end.roll, low.chips, high.chips);
-  const line = bankroll.map((value, roll) => `${x(roll)},${y(value)}`).join(" ");
+  // The line breaks where chips were added, so that the jump does not look like a win.
+  const breaks = [0, ...refills.map((refill) => refill.roll), bankroll.length];
+  const lines = breaks.slice(0, -1).map((from, i) => ({
+    from,
+    points: bankroll
+      .slice(from, breaks[i + 1])
+      .map((value, roll) => `${x(from + roll)},${y(value)}`)
+      .join(" "),
+  }));
   const at = picked === null ? undefined : bankroll[picked];
 
   // Amounts down the side: start first, then high and low where they don't sit on another.
@@ -51,7 +66,19 @@ export function BankrollChart({ bankroll }: { bankroll: [number, ...number[]] })
             {chips(value)}
           </text>
         ))}
-        <polyline className="run" points={line} />
+        {refills.map((refill) => (
+          <line
+            key={refill.roll}
+            className="refill"
+            x1={x(refill.roll)}
+            x2={x(refill.roll)}
+            y1={PLOT.top}
+            y2={PLOT.bottom}
+          />
+        ))}
+        {lines.map(({ from, points }) => (
+          <polyline key={from} className="run" points={points} />
+        ))}
         {picked !== null && at !== undefined && (
           <>
             <line className="cursor" x1={x(picked)} x2={x(picked)} y1={PLOT.top} y2={PLOT.bottom} />
