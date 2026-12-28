@@ -25,7 +25,8 @@ test("How to play opens, scrolls to the end and closes", async ({ page }) => {
 test("a strategy can be read and chosen", async ({ page }) => {
   await page.goto("./");
   await page.locator("pb-button", { hasText: "Strategies" }).click();
-  const sheet = page.locator("pb-sheet").last();
+  // By its content: other sheets come and go on the page.
+  const sheet = page.locator("pb-sheet").filter({ has: page.locator("details[data-strategy]") });
   const the111 = sheet.locator('details[data-strategy="the-111"]');
   // The risk is visible before the row is opened.
   await expect(the111.getByText("High risk", { exact: true })).toBeVisible();
