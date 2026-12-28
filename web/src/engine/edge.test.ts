@@ -41,6 +41,16 @@ describe("house edges", () => {
     }
   });
 
+  it("are the same for a Come bet once it has a number", () => {
+    for (const number of [4, 5, 6, 8, 9, 10]) {
+      expect(houseEdge(settings(), bet("come", number)), `come ${number}`).toBeCloseTo(7 / 495, 6);
+      expect(houseEdge(settings(), bet("dont_come", number)), `don't come ${number}`).toBeCloseTo(
+        27 / 1925,
+        6,
+      );
+    }
+  });
+
   it("follow the field setting", () => {
     expect(houseEdge({ ...settings(), field_pays: "pennsylvania" }, bet("field"))).toBeCloseTo(
       1 / 18,
