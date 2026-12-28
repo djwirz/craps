@@ -68,15 +68,13 @@ Source: [strategy list](https://marconius.com/craps/allStrats.html). Chip amount
 
 A **hit** is a 5, 6, 8 or 9 rolled while there is a point.
 
-| Hits so far this shooter | Place 5 and 9 | Place 6 and 8 |
-|---|---|---|
-| 0 | 25 each | 30 each |
-| 1 | 25 each | 48 each |
-| 2 | 40 each | 48 each |
-| 3 or 4 | 25 each | 30 each |
-| 5 or more | 25 each | 30 each |
-
-From the fifth hit, also Place 4 and 10 for 15 each.
+| Hits so far this shooter | Place 4 and 10 | Place 5 and 9 | Place 6 and 8 |
+|---|---|---|---|
+| 0 | nothing | 25 each | 30 each |
+| 1 | nothing | 25 each | 48 each |
+| 2 | nothing | 40 each | 48 each |
+| 3 or 4 | nothing | 25 each | 30 each |
+| 5 or more | 15 each | 25 each | 30 each |
 
 The first hit wins 35, and with 1 more it presses 6 and 8, for 111 of your own money in all. Ours, where the source is silent: 4 and 10 are not hits; making the point does not reset the count, a seven-out does; after the fifth, hold and collect. The source says to use any collect-and-press system after the fourth hit and suggests the spread to 4 and 10; we take the suggestion and no presses.
 
