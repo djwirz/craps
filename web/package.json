@@ -13,8 +13,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@djwirzz/components": "0.18.0",
-    "@djwirzz/tokens": "0.5.0",
+    "@djwirzz/components": "0.19.0",
+    "@djwirzz/tokens": "0.6.0",
     "craps-core": "https://github.com/djwirz/rules-core/releases/download/v0.5.0/craps-core-0.5.0.tgz",
     "react": "19.3.1",
     "react-dom": "19.3.1"
